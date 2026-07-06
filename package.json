@@ -1,0 +1,18 @@
+{
+  "name": "fill-family-beach-week",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Planner app for 2026 Fill Family Beach Week in North Myrtle Beach.",
+  "scripts": {
+    "dev": "npx serve .",
+    "start": "npx serve ."
+  },
+  "keywords": [
+    "beach-week",
+    "planner",
+    "supabase",
+    "netlify"
+  ],
+  "author": "",
+  "license": "UNLICENSED"
+}
