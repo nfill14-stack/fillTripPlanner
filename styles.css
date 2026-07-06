@@ -416,6 +416,15 @@ a {
   margin: 8px 0;
 }
 
+.backend-error {
+  margin: 12px 0;
+  padding: 10px 12px;
+  color: #812d24;
+  background: #ffe7e3;
+  border: 1px solid #f3b5ad;
+  border-radius: 8px;
+}
+
 .settings {
   max-width: 780px;
 }

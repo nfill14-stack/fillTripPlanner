@@ -169,6 +169,7 @@ const state = {
     }
   ],
   backendStatus: "checking",
+  backendError: "",
   syncing: false
 };
 
@@ -196,16 +197,33 @@ async function backendRequest(path, options = {}) {
   });
   if (!response.ok) {
     const text = await response.text();
-    throw new Error(text || `Backend request failed with ${response.status}`);
+    throw new Error(readableBackendError(text, response.status));
   }
 
   if (response.status === 204) return null;
   return response.json();
 }
 
+function readableBackendError(text, status) {
+  try {
+    const parsed = JSON.parse(text);
+    return parsed.error || parsed.message || `Backend request failed with ${status}`;
+  } catch {
+    return text?.startsWith("<!doctype") || text?.startsWith("<html")
+      ? `Netlify Function route was not found or returned HTML instead of JSON (${status}).`
+      : text || `Backend request failed with ${status}`;
+  }
+}
+
+function shouldAttemptBackend() {
+  const host = window.location.hostname;
+  return state.backendStatus === "connected" || !["", "localhost", "127.0.0.1"].includes(host);
+}
+
 async function loadItems() {
   try {
     state.syncing = true;
+    state.backendError = "";
     render();
     const rows = await backendRequest("planner-items");
     state.items = rows.length ? rows : seedItems;
@@ -214,6 +232,7 @@ async function loadItems() {
     return;
   } catch (error) {
     state.backendStatus = "local";
+    state.backendError = error.message;
   } finally {
     state.syncing = false;
   }
@@ -241,13 +260,17 @@ async function saveItem(item) {
   saveLocal();
   render();
 
-  if (state.backendStatus === "connected") {
+  if (shouldAttemptBackend()) {
     try {
       await backendRequest("planner-items", {
         method: "POST",
         body: JSON.stringify(item)
       });
+      state.backendStatus = "connected";
+      state.backendError = "";
     } catch (error) {
+      state.backendStatus = "local";
+      state.backendError = error.message;
       alert(`Saved locally, but Supabase did not accept the change yet.\n\n${error.message}`);
     }
   }
@@ -258,10 +281,14 @@ async function deleteItem(id) {
   saveLocal();
   render();
 
-  if (state.backendStatus === "connected") {
+  if (shouldAttemptBackend()) {
     try {
       await backendRequest(`planner-items?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      state.backendStatus = "connected";
+      state.backendError = "";
     } catch (error) {
+      state.backendStatus = "local";
+      state.backendError = error.message;
       alert(`Deleted locally, but Supabase did not sync the delete yet.\n\n${error.message}`);
     }
   }
@@ -270,7 +297,7 @@ async function deleteItem(id) {
 function setUser(user) {
   state.user = user;
   localStorage.setItem(USER_KEY, user);
-  if (state.backendStatus === "connected" && user) {
+  if (shouldAttemptBackend() && user) {
     backendRequest("family-profile", {
       method: "POST",
       body: JSON.stringify({ name: user, last_seen_at: new Date().toISOString() })
@@ -395,6 +422,8 @@ function renderHome() {
 
 function renderMeals() {
   const meals = filterByFamily(state.items.filter((item) => item.type === "meal"), state.filters.meals);
+  const scheduledMeals = new Set(DAYS);
+  const unscheduledMeals = meals.filter((item) => !scheduledMeals.has(item.day));
   return `
     <div class="page-title">
       <div>
@@ -412,6 +441,12 @@ function renderMeals() {
           ${meals.filter((item) => item.day === day).map(renderItem).join("") || `<p class="muted">No meals yet.</p>`}
         </div>
       `).join("")}
+      ${unscheduledMeals.length ? `
+        <div class="day-column">
+          <h3>Unscheduled</h3>
+          ${unscheduledMeals.map(renderItem).join("")}
+        </div>
+      ` : ""}
     </section>
   `;
 }
@@ -534,7 +569,9 @@ function renderSettings() {
       </p>
       <div class="toolbar">
         <button class="secondary" type="button" id="reloadData">Reload data</button>
+        <button class="secondary" type="button" id="checkBackend">Check backend</button>
       </div>
+      ${state.backendError ? `<div class="backend-error"><strong>Backend error:</strong> ${escapeHtml(state.backendError)}</div>` : ""}
       <p class="muted">Supabase credentials are read only by Netlify Functions from environment variables. Set <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> in Netlify, then redeploy.</p>
     </section>
   `;
@@ -730,8 +767,27 @@ function bindEvents() {
     render();
   });
 
+  document.getElementById("checkBackend")?.addEventListener("click", checkBackendHealth);
+
   const chatLog = document.getElementById("chatLog");
   if (chatLog) chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+async function checkBackendHealth() {
+  try {
+    state.syncing = true;
+    state.backendError = "";
+    render();
+    const health = await backendRequest("backend-health");
+    state.backendStatus = health.supabaseConfigured ? "connected" : "local";
+    state.backendError = health.supabaseConfigured ? "" : "Netlify function is reachable, but SUPABASE_URL or SUPABASE_ANON_KEY is missing.";
+  } catch (error) {
+    state.backendStatus = "local";
+    state.backendError = error.message;
+  } finally {
+    state.syncing = false;
+    render();
+  }
 }
 
 async function importPropertyDetails() {

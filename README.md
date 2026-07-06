@@ -29,6 +29,13 @@ The app works immediately with `localStorage` in a plain local preview. On Netli
 
 The Settings page only shows connection status and a reload button. It never asks users for Supabase credentials.
 
+If deployed changes still do not sync:
+
+1. Open `Settings`.
+2. Click `Check backend`.
+3. If it says an env var is missing, confirm both variables are set for the deployed site context and redeploy.
+4. If it connects but meals still do not appear, check the database rows have `type = meal`. Meals with a blank or unexpected `day` now appear in the app under `Unscheduled`.
+
 ## Property page chat import
 
 The browser cannot reliably fetch the Elliott Realty listing directly because most rental sites block cross-site page reads. The app includes `netlify/functions/property-info.js` so Netlify can fetch the public listing server-side, parse address/room/amenity details, and add them to the chat knowledge.
