@@ -6,6 +6,31 @@ const FAMILIES = [
   "Kenny and Kelly"
 ];
 
+const FAMILY_PROFILES = {
+  "Nana and Dziadzia": "assets/accounts/nana-and-zia-zia.jpg",
+  "Nick and Lauren": "assets/accounts/nick-and-lauren.jpg",
+  "Danny and Jordi": "assets/accounts/dann-and-jordi.jpg",
+  "Cassie and Andy": "assets/accounts/cassie-and-andy.jpg",
+  "Kenny and Kelly": "assets/accounts/kenny-and-kelly.jpg"
+};
+
+const ICON_PATHS = {
+  home: '<path d="m3 10.5 9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 10v6"/><path d="M12 7h.01"/>',
+  family: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  meals: '<path d="M4 3v18"/><path d="M8 3v18"/><path d="M4 8h4"/><path d="M15 3v8a4 4 0 0 0 4 4h1v6"/>',
+  cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.5 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21 7H6"/>',
+  bag: '<path d="M6 8h12l-1 13H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+  calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/>',
+  photos: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1 .6 1.65 1.65 0 0 0-.4 1.08V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 8.6 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-.6-1 1.65 1.65 0 0 0-1.08-.4H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 8.6a1.65 1.65 0 0 0-.33-1.82l-.06-.06A2 2 0 1 1 7.04 3.9l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-.6 1.65 1.65 0 0 0 .4-1.08V3a2 2 0 1 1 4 0v.09A1.65 1.65 0 0 0 15.4 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.18.36.46.66.8.88.31.2.67.31 1.05.32H21a2 2 0 1 1 0 4h-.09A1.65 1.65 0 0 0 19.4 15Z"/>',
+  pin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  bolt: '<path d="m13 2-9 13h8l-1 7 9-13h-8l1-7Z"/>',
+  waves: '<path d="M2 16c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 20c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/>',
+  chevron: '<path d="m9 18 6-6-6-6"/>'
+};
+
 const DAYS = [
   "Saturday, July 18",
   "Sunday, July 19",
@@ -222,7 +247,8 @@ const state = {
   ],
   backendStatus: "checking",
   backendError: "",
-  syncing: false
+  syncing: false,
+  avatarPreview: ""
 };
 
 const app = document.getElementById("app");
@@ -458,13 +484,58 @@ function escapeHtml(value = "") {
     .replaceAll("'", "&#039;");
 }
 
+function icon(name, className = "") {
+  return `<svg class="app-icon ${className}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[name] || ""}</svg>`;
+}
+
+function familyInitials(family = "") {
+  return family
+    .split(" and ")
+    .map((part) => part.trim()[0])
+    .filter(Boolean)
+    .join("")
+    .slice(0, 2)
+    .toUpperCase() || "F";
+}
+
+function renderFamilyAvatar(family, className = "") {
+  const photo = FAMILY_PROFILES[family];
+  if (!family) return `<span class="family-avatar initials ${className}">F</span>`;
+  return `
+    <button class="avatar-button ${className}" type="button" data-avatar-family="${escapeHtml(family)}" aria-label="View ${escapeHtml(family)} photo">
+      ${photo
+        ? `<img class="family-avatar" src="${photo}" alt="${escapeHtml(family)}" />`
+        : `<span class="family-avatar initials">${familyInitials(family)}</span>`}
+    </button>
+  `;
+}
+
+function renderAvatarModal() {
+  const family = state.avatarPreview;
+  if (!family) return "";
+  const photo = FAMILY_PROFILES[family];
+  return `
+    <div class="avatar-modal" data-close-avatar>
+      <div class="avatar-modal-card" role="dialog" aria-label="${escapeHtml(family)} profile photo">
+        ${photo ? `<img src="${photo}" alt="${escapeHtml(family)}" />` : `<div class="avatar-modal-initials">${familyInitials(family)}</div>`}
+        <strong>${escapeHtml(family)}</strong>
+        <span>Click anywhere outside to close</span>
+      </div>
+    </div>
+  `;
+}
+
 function render() {
   app.innerHTML = `
     <div class="shell">
-      ${renderTopbar()}
       ${renderNav()}
-      <main class="main">${renderView()}</main>
+      <div class="app-content">
+        ${renderTopbar()}
+        <main class="main">${renderView()}</main>
+      </div>
+      ${renderMobileNav()}
     </div>
+    ${renderAvatarModal()}
   `;
   bindEvents();
 }
@@ -472,15 +543,16 @@ function render() {
 function renderTopbar() {
   return `
     <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark">FF</div>
+      <div class="topbar-title">
+        <div class="brand-mark">F</div>
         <div>
           <h1>2026 Fill Family Beach Week</h1>
-          <span>North Myrtle Beach · July 20-24, 2026</span>
+          <span>${icon("pin")} North Myrtle Beach, SC · July 18-24, 2026</span>
         </div>
       </div>
-      <label class="user-switcher">
+      <label class="user-switcher family-select-wrap">
         <span class="muted">Family</span>
+        ${renderFamilyAvatar(state.user, "topbar-avatar")}
         <select id="userSelect">
           <option value="">Select family</option>
           ${FAMILIES.map((family) => `<option ${family === state.user ? "selected" : ""}>${family}</option>`).join("")}
@@ -492,19 +564,50 @@ function renderTopbar() {
 
 function renderNav() {
   const views = [
-    ["home", "Home"],
-    ["info", "General Info"],
-    ["mine", "My Family"],
-    ["meals", "Meal Plan"],
-    ["groceries", "Groceries"],
-    ["supplies", "Supplies Packing"],
-    ["schedule", "Weekly Schedule"],
-    ["memories", "Memory Lane"],
-    ["settings", "Settings"]
+    ["home", "Home", "home"],
+    ["info", "General Info", "info"],
+    ["mine", "My Family", "family"],
+    ["meals", "Meal Plan", "meals"],
+    ["groceries", "Groceries", "cart"],
+    ["supplies", "Supplies Packing", "bag"],
+    ["schedule", "Weekly Schedule", "calendar"],
+    ["memories", "Memory Lane", "photos"],
+    ["settings", "Settings", "settings"]
   ];
   return `
-    <nav class="nav">
-      ${views.map(([id, label]) => `<button class="${state.view === id ? "active" : ""}" data-view="${id}">${label}</button>`).join("")}
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">F</div>
+        <div>
+          <h2>Fill Family</h2>
+          <span>Beach Week</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        ${views.map(([id, label, iconName]) => `<button class="${state.view === id ? "active" : ""}" data-view="${id}">${icon(iconName)}<span>${label}</span></button>`).join("")}
+      </nav>
+      <div class="sidebar-bottom">
+        ${renderCountdownCard()}
+      </div>
+    </aside>
+  `;
+}
+
+function renderMobileNav() {
+  const views = [
+    ["home", "Home", "home"],
+    ["info", "Info", "info"],
+    ["mine", "Mine", "family"],
+    ["meals", "Meals", "meals"],
+    ["groceries", "Food", "cart"],
+    ["supplies", "Pack", "bag"],
+    ["schedule", "Plans", "calendar"],
+    ["memories", "Photos", "photos"],
+    ["settings", "Settings", "settings"]
+  ];
+  return `
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      ${views.map(([id, label, iconName]) => `<button class="${state.view === id ? "active" : ""}" data-view="${id}">${icon(iconName)}<span>${label}</span></button>`).join("")}
     </nav>
   `;
 }
@@ -535,18 +638,156 @@ function renderUserGate() {
 }
 
 function renderHome() {
+  const openMeals = getOpenMealSlots().slice(0, 3);
+  const openGroceries = state.items.filter((item) => item.type === "grocery" && !item.owner && !item.completed);
+  const responsibilities = state.items.filter((item) => item.owner === state.user).slice(0, 4);
+  const scheduleItems = state.items
+    .filter((item) => item.type === "schedule_note" && item.category !== ACTIVITY_IDEA_CATEGORY)
+    .slice(0, 3);
+  const progress = tripProgress();
   return `
-    <section class="hero">
+    <section class="dashboard-hero">
       <a class="album-pin" href="${GOOGLE_PHOTOS_ALBUM}" target="_blank" rel="noreferrer" aria-label="Upload photos to shared Google Photos album">
         <img src="${GOOGLE_PHOTOS_QR}" alt="QR code for shared Google Photos album" />
         <span>Upload to Cloud</span>
       </a>
-      <div>
-        <h2>Fill Family Beach Week</h2>
-        <p>Meals, groceries, supplies, schedule ideas, and all the details for North Myrtle Beach in one place.</p>
+      <div class="hero-copy">
+        <span class="eyebrow">North Myrtle Beach</span>
+        <h2>NMB 2026</h2>
+        <p>Meals, groceries, supplies, schedule ideas, and all the details for the Fill family week in one calm place.</p>
       </div>
+      <aside class="stay-card">
+        <div class="stay-row">
+          ${icon("pin")}
+          <div>
+            <span>Our Stay</span>
+            <strong>2021 South Ocean Blvd<br />North Myrtle Beach, SC</strong>
+          </div>
+          ${icon("chevron", "stay-chevron")}
+        </div>
+        <div class="stay-row">
+          ${icon("calendar")}
+          <div>
+            <span>Check-in</span>
+            <strong>Saturday, July 18</strong>
+          </div>
+          ${icon("chevron", "stay-chevron")}
+        </div>
+        <div class="stay-row">
+          ${icon("calendar")}
+          <div>
+            <span>Check-out</span>
+            <strong>Saturday, July 25</strong>
+          </div>
+          ${icon("chevron", "stay-chevron")}
+        </div>
+      </aside>
     </section>
-    <div class="content-grid">
+    <section class="dashboard-grid">
+      <article class="dashboard-card">
+        <div class="card-heading">
+          <span class="card-icon sun">${icon("sun")}</span>
+          <div>
+            <h3>Today at a Glance</h3>
+            <p>${new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date())}</p>
+          </div>
+        </div>
+        <div class="mini-list">
+          ${scheduleItems.length ? scheduleItems.map((item) => `
+            <div class="icon-row">
+              ${icon("calendar", "mini-icon")}
+              <div><strong>${escapeHtml(item.time_slot || item.day || "Any time")}</strong><span>${escapeHtml(item.title)}</span></div>
+            </div>
+          `).join("") : `<div class="icon-row">${icon("calendar", "mini-icon")}<div><strong>No schedule yet</strong><span>Add plans as the week takes shape.</span></div></div>`}
+        </div>
+      </article>
+      <article class="dashboard-card">
+        <div class="card-heading">
+          <span class="card-icon meals">${icon("meals")}</span>
+          <div>
+            <h3>Open Meal Slots</h3>
+            <p>${getOpenMealSlots().length} meals still need to be claimed</p>
+          </div>
+        </div>
+        <div class="mini-list">
+          ${openMeals.map((item) => `
+            <div class="icon-row">
+              ${icon("meals", "mini-icon")}
+              <div><strong>${escapeHtml(item.day || "Any day")} · ${escapeHtml(item.meal || "Meal")}</strong><span>${escapeHtml(item.title)}</span></div>
+            </div>
+          `).join("") || `<div class="icon-row">${icon("meals", "mini-icon")}<div><strong>All claimed</strong><span>Nice, the meal plan is covered.</span></div></div>`}
+        </div>
+        <button class="primary" data-view="meals">Claim a Meal</button>
+      </article>
+      <article class="dashboard-card">
+        <div class="card-heading">
+          <span class="card-icon cart">${icon("cart")}</span>
+          <div>
+            <h3>Groceries Still Needed</h3>
+            <p>${openGroceries.length} unclaimed items remaining</p>
+          </div>
+        </div>
+        <div class="mini-list">
+          ${groceryCategoryOptions().slice(0, 4).map((category) => {
+            const count = openGroceries.filter((item) => item.category === category).length;
+            return `<div class="icon-row">${icon("cart", "mini-icon")}<div><strong>${escapeHtml(category)}</strong><span>${count} items</span></div></div>`;
+          }).join("")}
+        </div>
+        <button class="secondary" data-view="groceries">View Groceries</button>
+      </article>
+      <article class="dashboard-card">
+        <div class="card-heading">
+          <span class="card-icon family">${icon("family")}</span>
+          <div>
+            <h3>Family Responsibilities</h3>
+            <p>${state.user ? `${state.user}'s claimed items` : "Pick a family to see assignments"}</p>
+          </div>
+        </div>
+        <div class="mini-list">
+          ${responsibilities.length ? responsibilities.map((item) => `
+            <div class="icon-row">
+              ${renderFamilyAvatar(item.owner, "tiny-avatar")}
+              <div><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.day || item.category || item.type)}</span></div>
+            </div>
+          `).join("") : `<div class="icon-row">${icon("family", "mini-icon")}<div><strong>Nothing claimed yet</strong><span>Your family's list will show here.</span></div></div>`}
+        </div>
+      </article>
+      <article class="dashboard-card">
+        <div class="card-heading">
+          <span class="card-icon bolt">${icon("bolt")}</span>
+          <div>
+            <h3>Quick Actions</h3>
+            <p>Get things done</p>
+          </div>
+        </div>
+        <div class="quick-action-grid">
+          <button data-open-form="schedule_note">${icon("calendar")}<span>Suggest Event</span></button>
+          <button data-open-form="meal">${icon("meals")}<span>Add Meal</span></button>
+          <button data-open-form="grocery">${icon("cart")}<span>Add Grocery</span></button>
+          <button data-open-form="supply">${icon("bag")}<span>Add Packing</span></button>
+        </div>
+      </article>
+      <article class="dashboard-card">
+        <div class="card-heading">
+          <span class="card-icon waves">${icon("waves")}</span>
+          <div>
+            <h3>Trip Progress</h3>
+            <p>All set for a perfect week</p>
+          </div>
+        </div>
+        <div class="progress-ring" style="--progress:${progress.percent}%">
+          <strong>${progress.percent}%</strong>
+          <span>Complete</span>
+        </div>
+        <div class="progress-lines">
+          <span>Meal Plan <strong>${progress.meals.done} / ${progress.meals.total}</strong></span>
+          <span>Groceries <strong>${progress.groceries.done} / ${progress.groceries.total}</strong></span>
+          <span>Supplies <strong>${progress.supplies.done} / ${progress.supplies.total}</strong></span>
+          <span>Schedule <strong>${progress.schedule.done} / ${progress.schedule.total}</strong></span>
+        </div>
+      </article>
+    </section>
+    <div class="content-grid chat-panel">
       <section class="section">
         <h2>Ask About The Trip</h2>
         <div class="chat-log" id="chatLog">
@@ -559,7 +800,7 @@ function renderHome() {
       </section>
       <aside class="section">
         <h3>Fast Questions</h3>
-        <div class="quick-list">
+        <div class="quick-list compact">
           <button data-question="What meals still need families?">What meals still need families?</button>
           <button data-question="What groceries are unclaimed?">What groceries are unclaimed?</button>
           <button data-question="What is on the weekly schedule?">What is on the weekly schedule?</button>
@@ -567,6 +808,41 @@ function renderHome() {
       </aside>
     </div>
   `;
+}
+
+function renderCountdownCard() {
+  const target = new Date("2026-07-18T16:00:00");
+  const days = Math.max(0, Math.ceil((target - new Date()) / 86400000));
+  return `
+    <div class="countdown-card">
+      <span>Trip countdown</span>
+      <strong>${days}</strong>
+      <em>days to go</em>
+    </div>
+  `;
+}
+
+function tripProgress() {
+  const mealsTotal = DAYS.reduce((sum, day) => sum + standardSlotsForDay(day).length, 0);
+  const mealsDone = Math.min(mealsTotal, state.items.filter((item) => item.type === "meal" && item.owner).length);
+  const groceries = state.items.filter((item) => item.type === "grocery");
+  const supplies = state.items.filter((item) => item.type === "supply");
+  const schedule = state.items.filter((item) => item.type === "schedule_note" && item.category !== ACTIVITY_IDEA_CATEGORY);
+  const totals = [
+    [mealsDone, mealsTotal],
+    [groceries.filter((item) => item.completed || item.owner).length, Math.max(groceries.length, 1)],
+    [supplies.filter((item) => item.completed || item.owner).length, Math.max(supplies.length, 1)],
+    [schedule.length, DAYS.length]
+  ];
+  const done = totals.reduce((sum, pair) => sum + pair[0], 0);
+  const total = totals.reduce((sum, pair) => sum + pair[1], 0);
+  return {
+    percent: Math.round((done / total) * 100),
+    meals: { done: mealsDone, total: mealsTotal },
+    groceries: { done: groceries.filter((item) => item.completed || item.owner).length, total: groceries.length },
+    supplies: { done: supplies.filter((item) => item.completed || item.owner).length, total: supplies.length },
+    schedule: { done: schedule.length, total: DAYS.length }
+  };
 }
 
 function renderResponsibilities() {
@@ -824,7 +1100,7 @@ function renderMealSlot(day, meal, visibleMeals, allMeals) {
           <span>${escapeHtml(meal)}</span>
           <span>${slotItems.length > 1 ? `${slotItems.length} ideas` : "Planned"}</span>
         </div>
-        ${slotItems.map(renderItem).join("")}
+        ${slotItems.map(renderCompactMealItem).join("")}
       </div>
     `;
   }
@@ -833,6 +1109,45 @@ function renderMealSlot(day, meal, visibleMeals, allMeals) {
   if (existingSlot || !["all", "unclaimed"].includes(state.filters.meals)) return "";
 
   return renderOpenMealSlot(day, meal);
+}
+
+function renderCompactMealItem(item) {
+  const owner = item.owner || "";
+  const canClaim = !owner || owner !== state.user;
+  const status = owner ? "Claimed" : "Open";
+  return `
+    <article class="meal-claim-card ${owner ? "claimed" : "needs-owner"}" data-item-id="${item.id}">
+      <details class="meal-claim-details">
+        <summary>
+          <div class="meal-claim-copy">
+            <div class="meal-claim-topline">
+              <span>${escapeHtml(item.meal || "Meal")}</span>
+              <strong>${status}</strong>
+            </div>
+            <h3>${escapeHtml(item.title)}</h3>
+            <div class="meal-claim-owner">
+              ${owner ? renderFamilyAvatar(owner, "tiny-avatar") : icon("family", "mini-icon")}
+              <span>${owner ? escapeHtml(owner) : "Anyone can claim"}</span>
+            </div>
+          </div>
+        </summary>
+        <div class="meal-claim-extra">
+          ${item.details ? `<p>${escapeHtml(item.details)}</p>` : `<p class="muted">No extra notes yet.</p>`}
+          <div class="tag-row">
+            ${item.day ? `<span class="tag sun">${escapeHtml(item.day)}</span>` : ""}
+            ${item.category ? `<span class="tag">${escapeHtml(item.category)}</span>` : ""}
+            ${item.bring_or_buy ? `<span class="tag coral">${escapeHtml(item.bring_or_buy)}</span>` : ""}
+            ${item.created_by ? `<span class="tag meta-tag">Added by ${escapeHtml(item.created_by)}</span>` : ""}
+          </div>
+          <div class="item-actions">
+            <button class="secondary" data-edit="${item.id}">Edit</button>
+            <button class="secondary" data-claim="${item.id}">${canClaim ? "Claim" : "Release"}</button>
+            ${item.status !== "Pinned" ? `<button class="danger" data-delete="${item.id}">Delete</button>` : ""}
+          </div>
+        </div>
+      </details>
+    </article>
+  `;
 }
 
 function renderOpenMealSlot(day, meal) {
@@ -845,7 +1160,7 @@ function renderOpenMealSlot(day, meal) {
           <span>${optional ? "Optional" : "Open"}</span>
         </div>
         <h3>${optional ? "Shared snack slot" : `Open ${meal.toLowerCase()}`}</h3>
-        <p class="muted">${optional ? "Claim if your family wants to bring snacks to share." : "Claim this slot, then add the dish or notes when you know them."}</p>
+        <p class="muted">${optional ? "Anyone Can Claim" : "Anyone Can Claim"}</p>
       </div>
       <div class="item-actions">
         <button class="secondary" data-edit-slot-day="${escapeHtml(day)}" data-edit-slot-meal="${escapeHtml(meal)}">Add details</button>
@@ -1001,7 +1316,7 @@ function renderActivityIdeas(ideas) {
 }
 
 function renderActivityIdeaCard(item, counts, popular) {
-  const familyVote = (item.votes || {})[state.user] || "";
+  const familyVote = normalizeVotes(item.votes)[state.user] || "";
   const needsExpand = (item.details || "").length > 120;
   return `
     <article class="item activity-card ${popular ? "popular" : ""}" data-item-id="${item.id}" draggable="true" data-drag-idea="${item.id}">
@@ -1033,8 +1348,35 @@ function renderActivityIdeaCard(item, counts, popular) {
   `;
 }
 
+function normalizeVotes(votes = {}) {
+  if (Array.isArray(votes)) {
+    return votes.reduce((normalized, entry) => {
+      const family = entry.family || entry.owner || entry.name;
+      const vote = String(entry.vote || entry.value || "").toLowerCase();
+      if (FAMILIES.includes(family) && ["yes", "maybe", "no"].includes(vote)) normalized[family] = vote;
+      return normalized;
+    }, {});
+  }
+
+  return Object.entries(votes || {}).reduce((normalized, [familyOrVote, voteOrFamilies]) => {
+    if (Array.isArray(voteOrFamilies)) {
+      const vote = familyOrVote.toLowerCase();
+      if (["yes", "maybe", "no"].includes(vote)) {
+        [...new Set(voteOrFamilies)].forEach((family) => {
+          if (FAMILIES.includes(family)) normalized[family] = vote;
+        });
+      }
+      return normalized;
+    }
+
+    const vote = String(voteOrFamilies || "").toLowerCase();
+    if (FAMILIES.includes(familyOrVote) && ["yes", "maybe", "no"].includes(vote)) normalized[familyOrVote] = vote;
+    return normalized;
+  }, {});
+}
+
 function voteCounts(votes = {}) {
-  return Object.values(votes).reduce((counts, vote) => {
+  return Object.values(normalizeVotes(votes)).reduce((counts, vote) => {
     if (counts[vote] !== undefined) counts[vote] += 1;
     return counts;
   }, { yes: 0, maybe: 0, no: 0 });
@@ -1530,10 +1872,25 @@ function bindEvents() {
 
   document.querySelectorAll("[data-open-form]").forEach((button) => {
     button.addEventListener("click", () => {
+      const formView = {
+        meal: "meals",
+        grocery: "groceries",
+        supply: "supplies",
+        schedule_note: "schedule",
+        activity_idea: "schedule"
+      }[button.dataset.openForm];
       const form = document.getElementById(`${button.dataset.openForm}Form`);
+      if (!form && formView) {
+        state.view = formView;
+        render();
+        setTimeout(() => document.querySelector(`[data-open-form="${button.dataset.openForm}"]`)?.click(), 0);
+        return;
+      }
+      if (!form) return;
       form.hidden = false;
       form.querySelector("form").reset();
       form.querySelector("[name=id]").value = "";
+      if (form.querySelector("[name=owner]")) form.querySelector("[name=owner]").value = state.user || "";
       form.querySelectorAll("[data-grocery-category-select]").forEach(syncNewGroceryCategoryField);
       form.querySelectorAll("[data-time-select]").forEach(syncSpecificTimeField);
       form.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1620,6 +1977,21 @@ function bindEvents() {
     });
   });
 
+  document.querySelectorAll("[data-avatar-family]").forEach((button) => {
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      state.avatarPreview = button.dataset.avatarFamily;
+      render();
+    });
+  });
+
+  document.querySelector("[data-close-avatar]")?.addEventListener("click", (event) => {
+    if (event.target.closest(".avatar-modal-card")) return;
+    state.avatarPreview = "";
+    render();
+  });
+
   document.querySelectorAll("[data-delete]").forEach((button) => {
     button.addEventListener("click", () => {
       if (confirm("Delete this item?")) deleteItem(button.dataset.delete);
@@ -1630,7 +2002,7 @@ function bindEvents() {
     button.addEventListener("click", () => {
       const item = state.items.find((candidate) => candidate.id === button.dataset.voteIdea);
       if (!item || !state.user) return;
-      const votes = { ...(item.votes || {}) };
+      const votes = normalizeVotes(item.votes);
       votes[state.user] = button.dataset.voteValue;
       saveItem({ ...item, votes });
     });
@@ -1920,3 +2292,4 @@ function answerHouseQuestion(normalized) {
 }
 
 Promise.all([loadItems(), loadHouseInfo(), loadMemoryBoard()]).then(render);
+
