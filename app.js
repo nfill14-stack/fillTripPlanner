@@ -22,98 +22,23 @@ const USER_KEY = "fill-family-beach-week-user";
 const PROPERTY_KEY = "fill-family-beach-week-property";
 const PROPERTY_URL = "https://reservations.elliottrealty.com/house/carolina-sunrise/";
 
-const seedItems = [
-  {
-    id: "meal-sun-dinner",
-    type: "meal",
-    day: "Sunday, July 19",
-    meal: "Dinner",
-    title: "Arrival night easy dinner",
-    details: "Keep it simple while everyone settles in. Pizza, sandwiches, or a grocery pickup meal.",
-    owner: "",
-    status: "Needs family signup",
-    created_by: "Planner"
-  },
-  {
-    id: "meal-mon-dinner",
-    type: "meal",
-    day: "Monday, July 20",
-    meal: "Dinner",
-    title: "Beach house dinner",
-    details: "Open slot for a family to claim.",
-    owner: "",
-    status: "Needs family signup",
-    created_by: "Planner"
-  },
-  {
-    id: "grocery-paper",
-    type: "grocery",
-    title: "Paper plates, napkins, cups",
-    category: "House basics",
-    bring_or_buy: "Buy there",
-    owner: "",
-    status: "Unclaimed",
-    details: "Good first grocery run item."
-  },
-  {
-    id: "grocery-coffee",
-    type: "grocery",
-    title: "Coffee, filters, creamer",
-    category: "Breakfast",
-    bring_or_buy: "Buy there",
-    owner: "",
-    status: "Unclaimed",
-    details: "Add favorite creamer notes here."
-  },
-  {
-    id: "supply-chairs",
-    type: "supply",
-    title: "Beach chairs",
-    category: "Beach",
-    bring_or_buy: "Bring",
-    owner: "",
-    status: "Unclaimed",
-    details: "Tag who can bring extras."
-  },
-  {
-    id: "supply-games",
-    type: "supply",
-    title: "Cards and rainy-day games",
-    category: "House",
-    bring_or_buy: "Bring",
-    owner: "",
-    status: "Unclaimed",
-    details: "Good shared supply for evenings."
-  },
-  {
-    id: "event-church",
-    type: "schedule_note",
-    day: "Sunday, July 19",
-    title: "Church at Our Lady Star of the Sea",
-    details: "North Myrtle Beach Catholic church stop. Verify Mass time before the trip.",
-    category: "Pinned activity",
-    owner: "Everyone",
-    status: "Pinned",
-    created_by: "Planner"
-  },
-  {
-    id: "event-checkin",
-    type: "schedule_note",
-    day: "Monday, July 20",
-    title: "Beach week begins",
-    details: "Arrive, unpack, make the first grocery run, and get settled at Carolina Sunrise.",
-    category: "Pinned activity",
-    owner: "Everyone",
-    status: "Pinned",
-    created_by: "Planner"
-  }
-];
+const seedItems = [];
+const DEFAULT_ITEM_IDS = new Set([
+  "meal-sun-dinner",
+  "meal-mon-dinner",
+  "grocery-paper",
+  "grocery-coffee",
+  "supply-chairs",
+  "supply-games",
+  "event-church",
+  "event-checkin"
+]);
 
 const knowledgeBase = [
   {
     title: "Trip dates",
     keywords: ["date", "when", "week", "july", "arrive", "leave"],
-    answer: "Beach Week is planned for the week of July 20-24, 2026 in North Myrtle Beach. The planner also includes Sunday, July 19 as an arrival/church prep day."
+    answer: "Beach Week is planned for the week of July 20-24, 2026 in North Myrtle Beach."
   },
   {
     title: "Families",
@@ -128,7 +53,7 @@ const knowledgeBase = [
   {
     title: "Church",
     keywords: ["church", "mass", "lady", "star", "sea", "sunday"],
-    answer: "Sunday is preloaded with church at Our Lady Star of the Sea in North Myrtle Beach. Use the directions link on the Info page, and verify the exact Mass time closer to the trip."
+    answer: "The General Info page includes Our Lady Star of the Sea in North Myrtle Beach with a directions link. Verify the exact Mass time closer to the trip."
   },
   {
     title: "Meals",
@@ -220,15 +145,27 @@ function shouldAttemptBackend() {
   return state.backendStatus === "connected" || !["", "localhost", "127.0.0.1"].includes(host);
 }
 
+function stripDefaultItems(items) {
+  return items.filter((item) => !DEFAULT_ITEM_IDS.has(item.id));
+}
+
+async function deleteDefaultItemsFromBackend() {
+  if (!shouldAttemptBackend()) return;
+  await Promise.allSettled(
+    [...DEFAULT_ITEM_IDS].map((id) => backendRequest(`planner-items?id=${encodeURIComponent(id)}`, { method: "DELETE" }))
+  );
+}
+
 async function loadItems() {
   try {
     state.syncing = true;
     state.backendError = "";
     render();
     const rows = await backendRequest("planner-items");
-    state.items = rows.length ? rows : seedItems;
+    state.items = stripDefaultItems(rows);
     state.backendStatus = "connected";
     saveLocal();
+    deleteDefaultItemsFromBackend();
     return;
   } catch (error) {
     state.backendStatus = "local";
@@ -238,11 +175,12 @@ async function loadItems() {
   }
 
   const local = safeJson(localStorage.getItem(STORE_KEY), null);
-  state.items = Array.isArray(local?.items) && local.items.length ? local.items : [...seedItems];
+  state.items = Array.isArray(local?.items) ? stripDefaultItems(local.items) : [...seedItems];
+  saveLocal();
 }
 
 function saveLocal() {
-  localStorage.setItem(STORE_KEY, JSON.stringify({ items: state.items }));
+  localStorage.setItem(STORE_KEY, JSON.stringify({ items: stripDefaultItems(state.items) }));
 }
 
 function saveProperty(property) {
