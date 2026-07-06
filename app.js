@@ -495,11 +495,11 @@ function renderNav() {
     ["home", "Home"],
     ["info", "General Info"],
     ["mine", "My Family"],
-    ["memories", "Memory Lane"],
     ["meals", "Meal Plan"],
     ["groceries", "Groceries"],
     ["supplies", "Supplies Packing"],
     ["schedule", "Weekly Schedule"],
+    ["memories", "Memory Lane"],
     ["settings", "Settings"]
   ];
   return `
@@ -663,10 +663,6 @@ function renderHousePhotos(showHeader = true) {
         <img src="${activePhoto.src}" alt="${escapeHtml(activePhoto.title)}" />
         <button class="photo-nav prev" data-photo-step="-1" aria-label="Previous house photo">&lsaquo;</button>
         <button class="photo-nav next" data-photo-step="1" aria-label="Next house photo">&rsaquo;</button>
-        <div class="photo-caption">
-          <span>${escapeHtml(activePhoto.area)}</span>
-          <h3>${escapeHtml(activePhoto.title)}</h3>
-        </div>
       </div>
     </section>
   `;
@@ -1768,7 +1764,7 @@ async function askQuestion(question) {
   } catch (error) {
     state.chat[pendingIndex] = {
       role: "assistant",
-      text: `${answerQuestion(question)}\n\nAI chat is not connected yet. Add OPENAI_API_KEY in Netlify environment variables to enable natural-language answers.`
+      text: `${answerQuestion(question)}\n\nAI request failed: ${error.message}`
     };
   }
   render();

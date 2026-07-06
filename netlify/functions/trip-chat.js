@@ -10,7 +10,7 @@ exports.handler = async (event) => {
 
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
-      return json(501, { error: "Missing OPENAI_API_KEY." });
+      return json(501, { error: "Missing OPENAI_API_KEY in Netlify environment variables." });
     }
 
     const { question, context, recentMessages = [] } = JSON.parse(event.body || "{}");
@@ -60,7 +60,16 @@ exports.handler = async (event) => {
 
     const body = await response.json().catch(() => null);
     if (!response.ok) {
-      return json(response.status, { error: body?.error?.message || "OpenAI request failed." });
+      const openaiError = body?.error || {};
+      return json(response.status, {
+        error: [
+          openaiError.message || "OpenAI request failed.",
+          openaiError.type ? `type=${openaiError.type}` : "",
+          openaiError.code ? `code=${openaiError.code}` : "",
+          `status=${response.status}`,
+          `model=${DEFAULT_MODEL}`
+        ].filter(Boolean).join(" ")
+      });
     }
 
     return json(200, { answer: extractText(body) });
