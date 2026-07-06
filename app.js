@@ -7,6 +7,7 @@ const FAMILIES = [
 ];
 
 const DAYS = [
+  "Saturday, July 18",
   "Sunday, July 19",
   "Monday, July 20",
   "Tuesday, July 21",
@@ -16,11 +17,69 @@ const DAYS = [
 ];
 
 const MEALS = ["Breakfast", "Lunch", "Dinner", "Snack"];
+const GROCERY_CATEGORIES = [
+  "Baby Items",
+  "Baking",
+  "Beverages",
+  "Bread and Bakery",
+  "Condiments",
+  "Condiments & Spices",
+  "Deli",
+  "Diary",
+  "Fruits",
+  "Personal Care",
+  "Protein",
+  "Side",
+  "Snacks",
+  "Vegetables"
+];
+const HOUSE_PHOTOS = [
+  { src: "assets/house-photos/CAROSUN_EXT2.jpg", title: "Front of Carolina Sunrise", area: "Exterior" },
+  { src: "assets/house-photos/1.jpg", title: "Ocean-side pool and house", area: "Pool" },
+  { src: "assets/house-photos/CAROSUN_VW.jpg", title: "Ocean view", area: "View" },
+  { src: "assets/house-photos/CAROSUN_LR.jpg", title: "Living room", area: "Living Space" },
+  { src: "assets/house-photos/CAROSUN_LR2.jpg", title: "Living room seating", area: "Living Space" },
+  { src: "assets/house-photos/CAROSUN_2LR.jpg", title: "Second living area", area: "Living Space" },
+  { src: "assets/house-photos/CAROSUN_KIT.jpg", title: "Kitchen", area: "Kitchen" },
+  { src: "assets/house-photos/CAROSUN_DR.jpg", title: "Dining room", area: "Dining" },
+  { src: "assets/house-photos/CAROSUN_SUN.jpg", title: "Oceanfront sunroom", area: "Sunroom" },
+  { src: "assets/house-photos/CAROSUN_SUN2.jpg", title: "Sunroom seating", area: "Sunroom" },
+  { src: "assets/house-photos/CAROSUN_PORCH.jpg", title: "Porch", area: "Outdoor" },
+  { src: "assets/house-photos/CAORSUN_PORCH2.jpg", title: "Upper porch", area: "Outdoor" },
+  { src: "assets/house-photos/CAROSUN_GAME.jpg", title: "Game room", area: "Game Room" },
+  { src: "assets/house-photos/CAROSUN_GAME2.jpg", title: "Foosball room", area: "Game Room" },
+  { src: "assets/house-photos/CAROSUN_1BR.jpg", title: "Bedroom 1", area: "Bedrooms" },
+  { src: "assets/house-photos/CAROSUN_2BR.jpg", title: "Bedroom 2", area: "Bedrooms" },
+  { src: "assets/house-photos/CAROSUN_3BR.jpg", title: "Bedroom 3", area: "Bedrooms" },
+  { src: "assets/house-photos/CAROSUN_4BR.jpg", title: "Bedroom 4", area: "Bedrooms" },
+  { src: "assets/house-photos/CAROSUN_5BR.jpg", title: "Bedroom 5", area: "Bedrooms" },
+  { src: "assets/house-photos/CAROSUN_6BR.jpg", title: "Bedroom 6", area: "Bedrooms" },
+  { src: "assets/house-photos/CAROSUN_7BR.jpg", title: "Bedroom 7", area: "Bedrooms" },
+  { src: "assets/house-photos/CAROSUN_1BATH.jpg", title: "Bathroom 1", area: "Bathrooms" },
+  { src: "assets/house-photos/CAROSUN_2BATH.jpg", title: "Bathroom 2", area: "Bathrooms" },
+  { src: "assets/house-photos/CAROSUN_3BATH.jpg", title: "Bathroom 3", area: "Bathrooms" },
+  { src: "assets/house-photos/CAROSUN_5BATH.jpg", title: "Bathroom 5", area: "Bathrooms" },
+  { src: "assets/house-photos/CAROSUN_6BATH.jpg", title: "Bathroom 6", area: "Bathrooms" },
+  { src: "assets/house-photos/CAROSUN_7BATH.jpg", title: "Bathroom 7", area: "Bathrooms" },
+  { src: "assets/house-photos/CAROSUN_WD2.jpg", title: "Washer and dryer", area: "Laundry" },
+  { src: "assets/house-photos/jpg.jpg", title: "Additional bathroom", area: "Bathrooms" }
+];
+const ACTIVITY_IDEA_CATEGORY = "Activity Idea";
+const NEW_GROCERY_CATEGORY_VALUE = "__new_category__";
+const TIME_OF_DAY_OPTIONS = ["Morning", "Afternoon", "Night"];
+const SPECIFIC_TIME_VALUE = "__specific_time__";
+const STANDARD_MEALS = ["Breakfast", "Lunch", "Dinner"];
+const OPTIONAL_MEALS = ["Snack"];
 
 const STORE_KEY = "fill-family-beach-week-state-v1";
 const USER_KEY = "fill-family-beach-week-user";
-const PROPERTY_KEY = "fill-family-beach-week-property";
 const PROPERTY_URL = "https://reservations.elliottrealty.com/house/carolina-sunrise/";
+const HOUSE_INFO_KEY = "fill-family-beach-week-house-info";
+const HOUSE_ADDRESS = "2021 South Ocean Blvd, North Myrtle Beach, SC";
+const MEMORY_KEY = "fill-family-beach-week-memory-board";
+const GOOGLE_PHOTOS_ALBUM = "https://photos.app.goo.gl/9NhPQdjT9giKNF2YA";
+const GOOGLE_PHOTOS_QR = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(GOOGLE_PHOTOS_ALBUM)}`;
+const REACTIONS = ["😂", "❤️", "🤯", "🏖️"];
 
 const seedItems = [];
 const DEFAULT_ITEM_IDS = new Set([
@@ -38,7 +97,7 @@ const knowledgeBase = [
   {
     title: "Trip dates",
     keywords: ["date", "when", "week", "july", "arrive", "leave"],
-    answer: "Beach Week is planned for the week of July 20-24, 2026 in North Myrtle Beach."
+    answer: "Beach Week meal planning starts Saturday, July 18, 2026 at lunch and runs through Friday, July 24, 2026 in North Myrtle Beach."
   },
   {
     title: "Families",
@@ -53,7 +112,7 @@ const knowledgeBase = [
   {
     title: "Church",
     keywords: ["church", "mass", "lady", "star", "sea", "sunday"],
-    answer: "The General Info page includes Our Lady Star of the Sea in North Myrtle Beach with a directions link. Verify the exact Mass time closer to the trip."
+    answer: "Church details are not stored on the General Info page right now. Add any church plans to the Weekly Schedule so the family can see them with the rest of the itinerary."
   },
   {
     title: "Meals",
@@ -77,6 +136,66 @@ const knowledgeBase = [
   }
 ];
 
+const defaultHouseInfo = {
+  address: HOUSE_ADDRESS,
+  checkInTime: "",
+  checkOutTime: "",
+  doorCode: "",
+  wifi: "",
+  parkingNotes: "",
+  trashInstructions: "",
+  linenTowelNotes: "",
+  emergencyContact: "",
+  nearestGrocery: "",
+  nearestUrgentCare: "",
+  houseRules: "",
+  propertyFacts: {
+    name: "Carolina Sunrise",
+    location: "Ocean Front",
+    area: "Crescent",
+    reservations: "843-273-1223",
+    summerCheckIn: "Sat",
+    bedrooms: "7",
+    sleeps: "24",
+    bathrooms: "7 full",
+    parkingPasses: "9",
+    amenities: [
+      "Outdoor Pool",
+      "Game Room",
+      "Elevator",
+      "Wireless Internet Access Available",
+      "11 Total TVs 11 Of Which is/are Flatscreen",
+      "Washer and Dryer In Unit",
+      "Oceanfront Balcony View",
+      "Oceanfront Master Bedroom View",
+      "No Smoking",
+      "No Motorcycles",
+      "No Trailers",
+      "9 Parking Spaces Available On-Site",
+      "Central Heating and Air",
+      "Monthly Winter Rentals Available",
+      "12 X 28 Rectangular Pool",
+      "Foosball Table",
+      "65\" TV Upstairs In Living Room",
+      "Oceanfront Sunroom",
+      "No Pets Allowed",
+      "Charcoal Grill",
+      "Roku Capability On All TVs"
+    ],
+    bedding: [
+      "Room 1: 1 Queen Bed",
+      "Room 2: 1 Queen Bed",
+      "Room 3: 1 Queen Bed",
+      "Room 4: 2 Single Beds",
+      "Room 5: 2 Queen Beds",
+      "Room 6: 2 Queen Beds",
+      "Room 7: 1 Queen Bed",
+      "Sleeper Sofas: 3 Queen Sleeper Sofas"
+    ],
+    description: "Carolina Sunrise has a private outdoor swimming pool. This North Myrtle Beach, SC rental house has seven bedrooms, seven baths, and an oceanfront view in Crescent Beach. It includes central heating and air conditioning, elevator, Wi-Fi, washer and dryer, a game room with Foosball table, oceanfront sunroom, and a large rectangular swimming pool."
+  }
+};
+
 const state = {
   view: "home",
   user: localStorage.getItem(USER_KEY) || "",
@@ -86,11 +205,19 @@ const state = {
     grocery: "all",
     supply: "all"
   },
-  property: safeJson(localStorage.getItem(PROPERTY_KEY), null),
+  hideCompleted: {
+    grocery: false,
+    supply: false
+  },
+  groceryCategory: "all",
+  photoIndex: 0,
+  mealDay: "all",
+  houseInfo: mergeHouseInfo(safeJson(localStorage.getItem(HOUSE_INFO_KEY), null)),
+  memoryBoard: safeJson(localStorage.getItem(MEMORY_KEY), { quotes: [] }),
   chat: [
     {
       role: "assistant",
-      text: "Ask me about dates, families, the house, meals, groceries, packing, church, or the weekly schedule."
+      text: "Ask me anything about the house, meals, groceries, packing, schedule, activity ideas, or who has claimed what."
     }
   ],
   backendStatus: "checking",
@@ -106,6 +233,17 @@ function safeJson(value, fallback) {
   } catch {
     return fallback;
   }
+}
+
+function mergeHouseInfo(value) {
+  return {
+    ...defaultHouseInfo,
+    ...(value || {}),
+    propertyFacts: {
+      ...defaultHouseInfo.propertyFacts,
+      ...((value || {}).propertyFacts || {})
+    }
+  };
 }
 
 function uid(prefix) {
@@ -179,13 +317,80 @@ async function loadItems() {
   saveLocal();
 }
 
+async function loadHouseInfo() {
+  try {
+    const info = await backendRequest("house-info");
+    state.houseInfo = mergeHouseInfo(info);
+    localStorage.setItem(HOUSE_INFO_KEY, JSON.stringify(state.houseInfo));
+    if (!info && shouldAttemptBackend()) {
+      await backendRequest("house-info", {
+        method: "POST",
+        body: JSON.stringify(state.houseInfo)
+      });
+    }
+  } catch (error) {
+    state.houseInfo = mergeHouseInfo(safeJson(localStorage.getItem(HOUSE_INFO_KEY), null));
+  }
+}
+
+async function loadMemoryBoard() {
+  try {
+    const memoryBoard = await backendRequest("memory-board");
+    state.memoryBoard = memoryBoard || { quotes: [] };
+    localStorage.setItem(MEMORY_KEY, JSON.stringify(state.memoryBoard));
+  } catch (error) {
+    state.memoryBoard = safeJson(localStorage.getItem(MEMORY_KEY), { quotes: [] });
+  }
+}
+
 function saveLocal() {
   localStorage.setItem(STORE_KEY, JSON.stringify({ items: stripDefaultItems(state.items) }));
 }
 
-function saveProperty(property) {
-  state.property = property;
-  localStorage.setItem(PROPERTY_KEY, JSON.stringify(property));
+async function saveHouseInfo(info) {
+  state.houseInfo = mergeHouseInfo(info);
+  localStorage.setItem(HOUSE_INFO_KEY, JSON.stringify(state.houseInfo));
+  render();
+
+  if (shouldAttemptBackend()) {
+    try {
+      await backendRequest("house-info", {
+        method: "POST",
+        body: JSON.stringify(state.houseInfo)
+      });
+      state.backendStatus = "connected";
+      state.backendError = "";
+    } catch (error) {
+      state.backendStatus = "local";
+      state.backendError = error.message;
+      alert(`Saved locally, but Supabase did not sync the house info yet.\n\n${error.message}`);
+      render();
+    }
+  }
+}
+
+async function saveMemoryBoard(memoryBoard) {
+  state.memoryBoard = {
+    quotes: memoryBoard.quotes || []
+  };
+  localStorage.setItem(MEMORY_KEY, JSON.stringify(state.memoryBoard));
+  render();
+
+  if (shouldAttemptBackend()) {
+    try {
+      await backendRequest("memory-board", {
+        method: "POST",
+        body: JSON.stringify(state.memoryBoard)
+      });
+      state.backendStatus = "connected";
+      state.backendError = "";
+    } catch (error) {
+      state.backendStatus = "local";
+      state.backendError = error.message;
+      alert(`Saved locally, but Supabase did not sync the quote board yet.\n\n${error.message}`);
+      render();
+    }
+  }
 }
 
 async function saveItem(item) {
@@ -289,6 +494,8 @@ function renderNav() {
   const views = [
     ["home", "Home"],
     ["info", "General Info"],
+    ["mine", "My Family"],
+    ["memories", "Memory Lane"],
     ["meals", "Meal Plan"],
     ["groceries", "Groceries"],
     ["supplies", "Supplies Packing"],
@@ -304,6 +511,8 @@ function renderNav() {
 
 function renderView() {
   if (!state.user) return renderUserGate();
+  if (state.view === "mine") return renderResponsibilities();
+  if (state.view === "memories") return renderMemoryLane();
   if (state.view === "meals") return renderMeals();
   if (state.view === "groceries") return renderClaimPage("grocery", "Grocery List", "General grocery list for bringing from home or buying once everyone is down there.");
   if (state.view === "supplies") return renderClaimPage("supply", "General Supplies Packing", "Beach, house, and packing supplies families can claim to bring or buy.");
@@ -328,6 +537,10 @@ function renderUserGate() {
 function renderHome() {
   return `
     <section class="hero">
+      <a class="album-pin" href="${GOOGLE_PHOTOS_ALBUM}" target="_blank" rel="noreferrer" aria-label="Upload photos to shared Google Photos album">
+        <img src="${GOOGLE_PHOTOS_QR}" alt="QR code for shared Google Photos album" />
+        <span>Upload to Cloud</span>
+      </a>
       <div>
         <h2>Fill Family Beach Week</h2>
         <p>Meals, groceries, supplies, schedule ideas, and all the details for North Myrtle Beach in one place.</p>
@@ -347,8 +560,6 @@ function renderHome() {
       <aside class="section">
         <h3>Fast Questions</h3>
         <div class="quick-list">
-          <button data-question="Who is coming?">Who is coming?</button>
-          <button data-question="What are the dates?">What are the dates?</button>
           <button data-question="What meals still need families?">What meals still need families?</button>
           <button data-question="What groceries are unclaimed?">What groceries are unclaimed?</button>
           <button data-question="What is on the weekly schedule?">What is on the weekly schedule?</button>
@@ -358,27 +569,203 @@ function renderHome() {
   `;
 }
 
+function renderResponsibilities() {
+  const groups = [
+    ["meal", "Meals"],
+    ["grocery", "Groceries"],
+    ["supply", "Supplies"],
+    ["schedule_note", "Schedule Items"]
+  ];
+  const familyItems = state.items.filter((item) => item.owner === state.user);
+  const total = familyItems.length;
+
+  return `
+    <div class="page-title">
+      <div>
+        <h2>My Family Responsibilities</h2>
+        <p class="muted">${escapeHtml(state.user)} claimed items across meals, groceries, supplies, and the weekly schedule.</p>
+      </div>
+    </div>
+    ${total ? `
+      <section class="responsibility-grid">
+        ${groups.map(([type, label]) => renderResponsibilityGroup(label, familyItems.filter((item) => item.type === type))).join("")}
+      </section>
+    ` : `
+      <section class="section empty-state">
+        <h3>Nothing claimed yet</h3>
+        <p class="muted">${escapeHtml(state.user)} does not have any meals, groceries, supplies, or schedule items claimed right now.</p>
+      </section>
+    `}
+  `;
+}
+
+function renderMemoryLane() {
+  const quotes = [...(state.memoryBoard.quotes || [])].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  return `
+    <div class="page-title">
+      <div>
+        <h2>Memory Lane</h2>
+        <p class="muted">Photos, quotes, reactions, and the tiny moments worth keeping.</p>
+      </div>
+    </div>
+    <div class="memory-layout">
+      <section class="section album-panel">
+        <div class="memory-section-title">
+          <div>
+            <h3>Photo Dump</h3>
+            <p class="muted">Scan or tap to add photos to the shared Google Photos album.</p>
+          </div>
+          <a class="secondary" href="${GOOGLE_PHOTOS_ALBUM}" target="_blank" rel="noreferrer">Open album</a>
+        </div>
+        <div class="album-tools featured">
+          <img class="album-qr" src="${GOOGLE_PHOTOS_QR}" alt="QR code for shared Google Photos album" />
+          <div>
+            <h4>Upload to Cloud</h4>
+            <p class="muted">Use this during the week so the photo dump stays in one place.</p>
+            <a class="primary album-upload-button" href="${GOOGLE_PHOTOS_ALBUM}" target="_blank" rel="noreferrer">Open Google Photos Album</a>
+          </div>
+        </div>
+      </section>
+      <section class="section quote-board">
+        <div class="memory-section-title">
+          <div>
+            <h3>Quote Board</h3>
+            <p class="muted">Funny things said during the week, preserved before they vanish.</p>
+          </div>
+        </div>
+        <form class="quote-form" id="quoteForm">
+          <textarea class="textarea" name="quote" placeholder="Dziadzia trying to use the hot tub remote - 9:00 PM" required></textarea>
+          <button class="primary" type="submit">Add quote</button>
+        </form>
+        <div class="quote-list">
+          ${quotes.length ? quotes.map(renderQuoteCard).join("") : `<p class="muted">No quotes yet. This is a dangerous amount of trust in the family.</p>`}
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function renderHousePhotos(showHeader = true) {
+  const activeIndex = Math.min(Math.max(state.photoIndex, 0), HOUSE_PHOTOS.length - 1);
+  const activePhoto = HOUSE_PHOTOS[activeIndex];
+  return `
+    ${showHeader ? `
+      <div class="page-title">
+        <div>
+          <h2>House Photos</h2>
+          <p class="muted">A quick walkthrough of Carolina Sunrise before everyone starts claiming beds.</p>
+        </div>
+        <span class="photo-count">${activeIndex + 1} of ${HOUSE_PHOTOS.length}</span>
+      </div>
+    ` : ""}
+    <section class="photo-gallery ${showHeader ? "" : "embedded"}">
+      <div class="photo-stage">
+        <img src="${activePhoto.src}" alt="${escapeHtml(activePhoto.title)}" />
+        <button class="photo-nav prev" data-photo-step="-1" aria-label="Previous house photo">&lsaquo;</button>
+        <button class="photo-nav next" data-photo-step="1" aria-label="Next house photo">&rsaquo;</button>
+        <div class="photo-caption">
+          <span>${escapeHtml(activePhoto.area)}</span>
+          <h3>${escapeHtml(activePhoto.title)}</h3>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderQuoteCard(quote) {
+  const reactions = quote.reactions || {};
+  const comments = quote.comments || [];
+  return `
+    <article class="quote-card">
+      <p>${escapeHtml(quote.text)}</p>
+      <div class="quote-meta">Added by ${escapeHtml(quote.author || "Someone")} ${formatDateTime(quote.createdAt)}</div>
+      <div class="reaction-row">
+        ${REACTIONS.map((reaction) => {
+          const families = reactions[reaction] || [];
+          const active = families.includes(state.user);
+          return `<button class="${active ? "active" : ""}" data-react-quote="${quote.id}" data-reaction="${reaction}">${reaction} ${families.length}</button>`;
+        }).join("")}
+      </div>
+      <div class="comment-list">
+        ${comments.length ? comments.map((comment) => `
+          <div class="quote-comment">
+            <strong>${escapeHtml(comment.author || "Someone")}</strong>
+            <span>${escapeHtml(comment.text)}</span>
+          </div>
+        `).join("") : ""}
+      </div>
+      <form class="comment-form" data-comment-quote="${quote.id}">
+        <input class="field" name="comment" placeholder="Add a comment..." required />
+        <button class="secondary" type="submit">Comment</button>
+      </form>
+    </article>
+  `;
+}
+
+function formatDateTime(value) {
+  if (!value) return "";
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit"
+    }).format(new Date(value));
+  } catch {
+    return "";
+  }
+}
+
+function renderResponsibilityGroup(label, items) {
+  return `
+    <section class="section">
+      <h3>${label}</h3>
+      <div class="item-list">
+        ${items.length ? items.map(renderResponsibilityItem).join("") : `<p class="muted">No ${label.toLowerCase()} claimed.</p>`}
+      </div>
+    </section>
+  `;
+}
+
+function renderResponsibilityItem(item) {
+  const needsExpand = (item.details || "").length > 120;
+  return `
+    <article class="item responsibility-item ${item.completed ? "completed" : ""}">
+      <div>
+        <h3>${escapeHtml(item.title)}</h3>
+        ${renderItemDetails(item.details, needsExpand)}
+      </div>
+      <div class="tag-row">
+        ${item.day ? `<span class="tag sun">${escapeHtml(item.day)}</span>` : ""}
+        ${item.meal ? `<span class="tag">${escapeHtml(item.meal)}</span>` : ""}
+        ${item.quantity ? `<span class="tag">Qty: ${escapeHtml(item.quantity)}</span>` : ""}
+        ${item.category ? `<span class="tag">${escapeHtml(item.category)}</span>` : ""}
+        ${item.bring_or_buy ? `<span class="tag coral">${escapeHtml(item.bring_or_buy)}</span>` : ""}
+        ${item.completed ? `<span class="tag done">Completed</span>` : ""}
+      </div>
+    </article>
+  `;
+}
+
 function renderMeals() {
-  const meals = filterByFamily(state.items.filter((item) => item.type === "meal"), state.filters.meals);
+  const allMeals = state.items.filter((item) => item.type === "meal");
+  const meals = filterByFamily(allMeals, state.filters.meals);
   const scheduledMeals = new Set(DAYS);
   const unscheduledMeals = meals.filter((item) => !scheduledMeals.has(item.day));
+  const activeDays = state.mealDay === "all" ? DAYS : DAYS.filter((day) => day === state.mealDay);
   return `
     <div class="page-title">
       <div>
         <h2>Weekly Meal Plan</h2>
-        <p class="muted">Families can claim meals, add ideas, and edit planning notes.</p>
+        <p class="muted">Breakfast, lunch, dinner, and optional shared snack slots are ready to claim.</p>
       </div>
       <button class="primary" data-open-form="meal">Add meal</button>
     </div>
     ${renderItemForm("meal")}
     ${renderFamilyFilter("meals", "Filter meal plan by family")}
-    <section class="meal-grid">
-      ${DAYS.map((day) => `
-        <div class="day-column">
-          <h3>${day}</h3>
-          ${meals.filter((item) => item.day === day).map(renderItem).join("") || `<p class="muted">No meals yet.</p>`}
-        </div>
-      `).join("")}
+    ${renderMealDayPicker()}
+    <section class="meal-grid ${activeDays.length === 1 ? "single-day" : ""}">
+      ${activeDays.map((day) => renderMealDay(day, meals, allMeals)).join("")}
       ${unscheduledMeals.length ? `
         <div class="day-column">
           <h3>Unscheduled</h3>
@@ -389,8 +776,113 @@ function renderMeals() {
   `;
 }
 
+function renderMealDayPicker() {
+  return `
+    <section class="meal-day-picker" aria-label="Choose meal plan day">
+      <button class="${state.mealDay === "all" ? "active" : ""}" data-meal-day="all">All days</button>
+      ${DAYS.map((day) => `
+        <button class="${state.mealDay === day ? "active" : ""}" data-meal-day="${escapeHtml(day)}">${escapeHtml(shortDayLabel(day))}</button>
+      `).join("")}
+    </section>
+  `;
+}
+
+function shortDayLabel(day) {
+  return day.split(",")[0];
+}
+
+function standardSlotsForDay(day) {
+  const slots = day === DAYS[0] ? STANDARD_MEALS.filter((meal) => meal !== "Breakfast") : STANDARD_MEALS;
+  return [...slots, ...OPTIONAL_MEALS];
+}
+
+function renderMealDay(day, visibleMeals, allMeals) {
+  const dayMeals = visibleMeals.filter((item) => item.day === day);
+  const standardSlots = standardSlotsForDay(day);
+  const cards = standardSlots.map((meal) => renderMealSlot(day, meal, dayMeals, allMeals)).join("");
+  const extras = dayMeals
+    .filter((item) => !standardSlots.includes(item.meal))
+    .map(renderItem)
+    .join("");
+
+  return `
+    <div class="day-column">
+      <div class="day-heading">
+        <h3>${escapeHtml(day)}</h3>
+        <span>${standardSlots.length} slots</span>
+      </div>
+      <div class="meal-slot-list">
+        ${cards}
+        ${extras}
+      </div>
+    </div>
+  `;
+}
+
+function renderMealSlot(day, meal, visibleMeals, allMeals) {
+  const slotItems = visibleMeals.filter((item) => item.meal === meal);
+  if (slotItems.length) {
+    return `
+      <div class="meal-slot filled">
+        <div class="meal-slot-header">
+          <span>${escapeHtml(meal)}</span>
+          <span>${slotItems.length > 1 ? `${slotItems.length} ideas` : "Planned"}</span>
+        </div>
+        ${slotItems.map(renderItem).join("")}
+      </div>
+    `;
+  }
+
+  const existingSlot = allMeals.some((item) => item.day === day && item.meal === meal);
+  if (existingSlot || !["all", "unclaimed"].includes(state.filters.meals)) return "";
+
+  return renderOpenMealSlot(day, meal);
+}
+
+function renderOpenMealSlot(day, meal) {
+  const optional = OPTIONAL_MEALS.includes(meal);
+  return `
+    <article class="meal-slot open ${optional ? "optional" : ""}">
+      <div>
+        <div class="meal-slot-header">
+          <span>${escapeHtml(meal)}</span>
+          <span>${optional ? "Optional" : "Open"}</span>
+        </div>
+        <h3>${optional ? "Shared snack slot" : `Open ${meal.toLowerCase()}`}</h3>
+        <p class="muted">${optional ? "Claim if your family wants to bring snacks to share." : "Claim this slot, then add the dish or notes when you know them."}</p>
+      </div>
+      <div class="item-actions">
+        <button class="secondary" data-edit-slot-day="${escapeHtml(day)}" data-edit-slot-meal="${escapeHtml(meal)}">Add details</button>
+        <button class="primary" data-claim-slot-day="${escapeHtml(day)}" data-claim-slot-meal="${escapeHtml(meal)}">Claim</button>
+      </div>
+    </article>
+  `;
+}
+
+function getOpenMealSlots() {
+  const meals = state.items.filter((item) => item.type === "meal");
+  const savedOpenMeals = meals.filter((item) => !item.owner);
+  const derivedOpenSlots = DAYS.flatMap((day) => standardSlotsForDay(day).map((meal) => ({ day, meal })))
+    .filter((slot) => !meals.some((item) => item.day === slot.day && item.meal === slot.meal))
+    .map((slot) => ({
+      title: OPTIONAL_MEALS.includes(slot.meal) ? "Shared snacks" : slot.meal,
+      day: slot.day,
+      meal: slot.meal
+    }));
+
+  return [...savedOpenMeals, ...derivedOpenSlots];
+}
+
 function renderClaimPage(type, title, intro) {
-  const items = filterByFamily(state.items.filter((item) => item.type === type), state.filters[type]);
+  const supportsCompletion = type === "grocery" || type === "supply";
+  let scopedItems = filterByFamily(state.items.filter((item) => item.type === type), state.filters[type]);
+  if (type === "grocery" && state.groceryCategory !== "all") {
+    scopedItems = scopedItems.filter((item) => item.category === state.groceryCategory);
+  }
+  const items = supportsCompletion && state.hideCompleted[type]
+    ? scopedItems.filter((item) => !item.completed)
+    : scopedItems;
+  const completedCount = scopedItems.filter((item) => item.completed).length;
   return `
     <div class="page-title">
       <div>
@@ -401,8 +893,21 @@ function renderClaimPage(type, title, intro) {
     </div>
     ${renderItemForm(type)}
     ${renderFamilyFilter(type, `Filter ${title.toLowerCase()} by family`)}
+    ${type === "grocery" ? renderGroceryCategoryFilter() : ""}
+    ${supportsCompletion ? renderCompletedToggle(type, completedCount) : ""}
     <section class="item-list">
       ${items.map(renderItem).join("") || `<p class="muted">Nothing here yet.</p>`}
+    </section>
+  `;
+}
+
+function renderCompletedToggle(type, completedCount) {
+  return `
+    <section class="list-options">
+      <label class="check-control">
+        <input type="checkbox" data-hide-completed="${type}" ${state.hideCompleted[type] ? "checked" : ""} />
+        Hide completed ${completedCount ? `(${completedCount})` : ""}
+      </label>
     </section>
   `;
 }
@@ -411,6 +916,28 @@ function filterByFamily(items, filter) {
   if (!filter || filter === "all") return items;
   if (filter === "unclaimed") return items.filter((item) => !item.owner);
   return items.filter((item) => item.owner === filter);
+}
+
+function groceryCategoryOptions() {
+  const savedCategories = state.items
+    .filter((item) => item.type === "grocery" && item.category)
+    .map((item) => item.category.trim())
+    .filter(Boolean);
+  return [...new Set([...GROCERY_CATEGORIES, ...savedCategories])]
+    .sort((a, b) => a.localeCompare(b));
+}
+
+function renderGroceryCategoryFilter() {
+  const categories = groceryCategoryOptions();
+  return `
+    <section class="filter-bar" aria-label="Filter groceries by category">
+      <span>Filter groceries by category</span>
+      <button class="${state.groceryCategory === "all" ? "active" : ""}" data-grocery-category="all">All categories</button>
+      ${categories.map((category) => `
+        <button class="${state.groceryCategory === category ? "active" : ""}" data-grocery-category="${escapeHtml(category)}">${escapeHtml(category)}</button>
+      `).join("")}
+    </section>
+  `;
 }
 
 function renderFamilyFilter(key, label) {
@@ -427,6 +954,7 @@ function renderFamilyFilter(key, label) {
 
 function renderSchedule() {
   const items = state.items.filter((item) => item.type === "schedule_note");
+  const ideas = state.items.filter((item) => item.type === "schedule_note" && item.category === ACTIVITY_IDEA_CATEGORY);
   return `
     <div class="page-title">
       <div>
@@ -436,46 +964,146 @@ function renderSchedule() {
       <button class="primary" data-open-form="schedule_note">Suggest event</button>
     </div>
     ${renderItemForm("schedule_note")}
-    <section class="schedule-list">
+    <section class="meal-grid schedule-grid">
       ${DAYS.map((day) => {
         const dayItems = items.filter((item) => item.day === day);
         return `
-          <div class="section">
-            <h3>${day}</h3>
+          <div class="day-column schedule-dropzone" data-schedule-day="${escapeHtml(day)}">
+            <div class="day-heading">
+              <h3>${day}</h3>
+              <span>${dayItems.length} planned</span>
+            </div>
             <div class="item-list">${dayItems.map(renderItem).join("") || `<p class="muted">Open for ideas.</p>`}</div>
+            <p class="drop-hint">Drop an activity idea here</p>
           </div>
         `;
       }).join("")}
     </section>
+    <section class="section activity-ideas">
+      <div class="page-title compact">
+        <div>
+          <h2>Activity Ideas</h2>
+          <p class="muted">Add ideas and vote as your selected family.</p>
+        </div>
+        <button class="primary" data-open-form="activity_idea">Add idea</button>
+      </div>
+      ${renderItemForm("activity_idea")}
+      <div class="item-list">
+        ${ideas.length ? renderActivityIdeas(ideas) : `<p class="muted">No activity ideas yet.</p>`}
+      </div>
+    </section>
   `;
 }
 
-function renderInfo() {
-  const property = state.property;
+function renderActivityIdeas(ideas) {
+  const scored = ideas
+    .map((idea) => ({ idea, counts: voteCounts(idea.votes), score: popularityScore(idea.votes) }))
+    .sort((a, b) => b.score - a.score || a.idea.title.localeCompare(b.idea.title));
+  const topScore = Math.max(0, ...scored.map((entry) => entry.score));
+
+  return scored.map(({ idea, counts, score }) => renderActivityIdeaCard(idea, counts, topScore > 0 && score === topScore)).join("");
+}
+
+function renderActivityIdeaCard(item, counts, popular) {
+  const familyVote = (item.votes || {})[state.user] || "";
+  const needsExpand = (item.details || "").length > 120;
   return `
-    <div class="page-title">
+    <article class="item activity-card ${popular ? "popular" : ""}" data-item-id="${item.id}" draggable="true" data-drag-idea="${item.id}">
       <div>
-        <h2>General Info</h2>
-        <p class="muted">Core trip details that feed the chat answers.</p>
+        <h3>${escapeHtml(item.title)}</h3>
+        ${renderItemDetails(item.details, needsExpand)}
       </div>
-    </div>
+      <div class="tag-row">
+        ${item.day ? `<span class="tag sun">${escapeHtml(item.day)}</span>` : ""}
+        ${item.time_slot ? `<span class="tag">${escapeHtml(item.time_slot)}</span>` : ""}
+        ${popular ? `<span class="tag popular-tag">Most popular</span>` : ""}
+        <span class="tag">Yes: ${counts.yes}</span>
+        <span class="tag">Maybe: ${counts.maybe}</span>
+        <span class="tag">No: ${counts.no}</span>
+        ${item.created_by ? `<span class="tag">Added by ${escapeHtml(item.created_by)}</span>` : ""}
+      </div>
+      <div class="vote-row" aria-label="Vote for ${escapeHtml(item.title)}">
+        ${["yes", "maybe", "no"].map((vote) => `
+          <button class="${familyVote === vote ? "active" : ""}" data-vote-idea="${item.id}" data-vote-value="${vote}">
+            ${voteLabel(vote)}
+          </button>
+        `).join("")}
+      </div>
+      <div class="item-actions">
+        <button class="secondary" data-edit="${item.id}">Edit</button>
+        <button class="danger" data-delete="${item.id}">Delete</button>
+      </div>
+    </article>
+  `;
+}
+
+function voteCounts(votes = {}) {
+  return Object.values(votes).reduce((counts, vote) => {
+    if (counts[vote] !== undefined) counts[vote] += 1;
+    return counts;
+  }, { yes: 0, maybe: 0, no: 0 });
+}
+
+function popularityScore(votes = {}) {
+  const counts = voteCounts(votes);
+  return counts.yes * 2 + counts.maybe - counts.no;
+}
+
+function voteLabel(vote) {
+  return vote === "yes" ? "Yes" : vote === "maybe" ? "Maybe" : "No";
+}
+
+function resolveItemCategory(type, data) {
+  if (type === "activity_idea") return ACTIVITY_IDEA_CATEGORY;
+  if (type === "grocery" && data.category === NEW_GROCERY_CATEGORY_VALUE) {
+    return (data.new_category || "").trim();
+  }
+  return data.category || "";
+}
+
+function resolveScheduleTime(data) {
+  if (data.time_slot === SPECIFIC_TIME_VALUE) return (data.specific_time || "").trim();
+  return data.time_slot || "";
+}
+
+function renderInfo() {
+  const info = state.houseInfo;
+  const facts = info.propertyFacts || {};
+  const property = {
+    summary: facts.description,
+    address: info.address,
+    bedrooms: facts.bedrooms ? `Bedrooms: ${facts.bedrooms}` : "",
+    bathrooms: facts.bathrooms ? `Bathrooms: ${facts.bathrooms}` : "",
+    sleeps: facts.sleeps ? `Sleeps: ${facts.sleeps}` : "",
+    amenities: facts.amenities || []
+  };
+  const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(info.address || HOUSE_ADDRESS)}&travelmode=driving`;
+  return `
     <section class="hero info-hero">
       <div>
         <h2>Carolina Sunrise</h2>
-        <p>North Myrtle Beach home base for the 2026 Fill Family Beach Week.</p>
+        <p>${escapeHtml(info.address || HOUSE_ADDRESS)}</p>
       </div>
+      <a class="directions-button" href="${mapsUrl}" target="_blank" rel="noreferrer">Directions to House</a>
     </section>
+    ${renderHousePhotos(false)}
     <div class="info-layout">
       <section class="section">
-        <h3>Beach Property</h3>
-        <p><strong>Rental:</strong> Carolina Sunrise via Elliott Realty</p>
+        <h3>House Details</h3>
         <p><a href="${PROPERTY_URL}" target="_blank" rel="noreferrer">Open Carolina Sunrise listing</a></p>
-        <div class="toolbar">
-          <button class="primary" id="importProperty" type="button">Import property details</button>
+        <div class="fact-grid">
+          ${renderFact("Location", facts.location)}
+          ${renderFact("Area", facts.area)}
+          ${renderFact("Reservations", facts.reservations)}
+          ${renderFact("Summer Check-in", facts.summerCheckIn)}
+          ${renderFact("Bedrooms", facts.bedrooms)}
+          ${renderFact("Sleeps", facts.sleeps)}
+          ${renderFact("Bathrooms", facts.bathrooms)}
+          ${renderFact("Parking Passes", facts.parkingPasses)}
         </div>
         ${property ? `
           <div class="property-facts">
-            <h4>Imported details</h4>
+            <h4>Property details</h4>
             <p>${escapeHtml(property.summary)}</p>
             ${property.address ? `<p><strong>Address:</strong> ${escapeHtml(property.address)}</p>` : ""}
             ${property.bedrooms || property.bathrooms || property.sleeps ? `
@@ -484,14 +1112,58 @@ function renderInfo() {
             ${property.amenities?.length ? `<p><strong>Amenities:</strong> ${property.amenities.slice(0, 12).map(escapeHtml).join(", ")}</p>` : ""}
           </div>
         ` : `<p class="muted">Use Import property details after deploying to Netlify, or run locally with Netlify Dev. A plain browser preview cannot reliably fetch Elliott Realty because cross-site page requests are usually blocked.</p>`}
+        <div class="property-facts">
+          <h4>Bedding</h4>
+          <ul class="compact-list">${(facts.bedding || []).map((bed) => `<li>${escapeHtml(bed)}</li>`).join("")}</ul>
+        </div>
       </section>
-      <section class="section">
-        <h3>Sunday Church</h3>
-        <p><strong>Our Lady Star of the Sea</strong></p>
-        <p>1100 8th Ave N, North Myrtle Beach, SC 29582</p>
-        <p><a href="https://www.google.com/maps/dir/?api=1&destination=Our%20Lady%20Star%20of%20the%20Sea%201100%208th%20Ave%20N%20North%20Myrtle%20Beach%20SC" target="_blank" rel="noreferrer">Get directions</a></p>
-        <p class="muted">Mass times can change, so verify the exact Sunday time closer to July 19, 2026.</p>
+      <section class="section practical-info">
+        <div class="section-heading">
+          <h3>Practical Info</h3>
+          <p class="muted">The stuff everyone will actually need during the week.</p>
+        </div>
+        <div class="practical-grid">
+          ${renderPracticalFact("Address", info.address || HOUSE_ADDRESS, true)}
+          ${renderPracticalFact("Check-in time", info.checkInTime, true)}
+          ${renderPracticalFact("Check-out time", info.checkOutTime, true)}
+          ${renderPracticalFact("Door code", info.doorCode, true)}
+          ${renderPracticalFact("Wi-Fi", info.wifi, true)}
+          ${renderPracticalFact("Parking notes", info.parkingNotes)}
+          ${renderPracticalFact("Trash instructions", info.trashInstructions)}
+          ${renderPracticalFact("Linen/towel notes", info.linenTowelNotes)}
+          ${renderPracticalFact("Emergency contact", info.emergencyContact)}
+          ${renderPracticalFact("House rules", info.houseRules)}
+        </div>
       </section>
+    </div>
+  `;
+}
+
+function renderHouseField(name, label, value, multiline = false) {
+  return `
+    <label class="${multiline ? "wide" : ""}">
+      ${label}
+      ${multiline
+        ? `<textarea class="textarea" name="${name}">${escapeHtml(value || "")}</textarea>`
+        : `<input class="field" name="${name}" value="${escapeHtml(value || "")}" />`}
+    </label>
+  `;
+}
+
+function renderFact(label, value) {
+  return `
+    <div class="fact">
+      <span>${escapeHtml(label)}</span>
+      <strong>${escapeHtml(value || "Add later")}</strong>
+    </div>
+  `;
+}
+
+function renderPracticalFact(label, value, important = false) {
+  return `
+    <div class="practical-fact ${important ? "important" : ""}">
+      <span>${escapeHtml(label)}</span>
+      <strong>${escapeHtml(value || "Add later")}</strong>
     </div>
   `;
 }
@@ -517,10 +1189,10 @@ function renderSettings() {
 
 function renderItemForm(type) {
   const formId = `${type}Form`;
-  const titleLabel = type === "schedule_note" ? "Event or suggestion" : type === "meal" ? "Meal idea" : "Item";
+  const titleLabel = type === "activity_idea" ? "Activity idea" : type === "schedule_note" ? "Event or suggestion" : type === "meal" ? "Meal idea" : "Item";
   return `
     <section class="section" id="${formId}" hidden>
-      <h3>${type === "schedule_note" ? "Add schedule suggestion" : `Add ${type}`}</h3>
+      <h3>${type === "activity_idea" ? "Add activity idea" : type === "schedule_note" ? "Add schedule suggestion" : `Add ${type}`}</h3>
       <form class="form-grid" data-form-type="${type}">
         <input type="hidden" name="id" />
         <label>
@@ -534,13 +1206,20 @@ function renderItemForm(type) {
             ${DAYS.map((day) => `<option>${day}</option>`).join("")}
           </select>
         </label>
+        ${type === "schedule_note" || type === "activity_idea" ? renderTimeField() : ""}
         ${type === "meal" ? `
           <label>
             Meal
             <select class="field" name="meal">${MEALS.map((meal) => `<option>${meal}</option>`).join("")}</select>
           </label>
         ` : ""}
-        ${type !== "schedule_note" ? `
+        ${type === "grocery" || type === "supply" ? `
+          <label>
+            Quantity
+            <input class="field" name="quantity" placeholder="2 packs, 1 cooler, enough for dinner..." />
+          </label>
+        ` : ""}
+        ${type !== "schedule_note" && type !== "activity_idea" ? `
           <label>
             Bring or buy
             <select class="field" name="bring_or_buy">
@@ -550,17 +1229,14 @@ function renderItemForm(type) {
             </select>
           </label>
         ` : ""}
-        <label>
-          Category
-          <input class="field" name="category" placeholder="${type === "meal" ? "Dinner, easy, kid-friendly..." : "Beach, house, breakfast..."}" />
-        </label>
-        <label>
+        ${renderCategoryField(type)}
+        ${type !== "activity_idea" ? `<label>
           Assigned family
           <select class="field" name="owner">
             <option value="">Unclaimed</option>
             ${FAMILIES.map((family) => `<option>${family}</option>`).join("")}
           </select>
-        </label>
+        </label>` : ""}
         <label class="wide">
           Notes
           <textarea class="textarea" name="details"></textarea>
@@ -574,22 +1250,86 @@ function renderItemForm(type) {
   `;
 }
 
+function renderTimeField() {
+  return `
+    <label>
+      Time
+      <select class="field" name="time_slot" data-time-select>
+        <option value="">No specific time</option>
+        ${TIME_OF_DAY_OPTIONS.map((time) => `<option value="${time}">${time}</option>`).join("")}
+        <option value="${SPECIFIC_TIME_VALUE}">Specific time...</option>
+      </select>
+    </label>
+    <label data-specific-time-field hidden>
+      Specific time
+      <input class="field" name="specific_time" placeholder="7:30 PM, after lunch..." />
+    </label>
+  `;
+}
+
+function renderCategoryField(type) {
+  if (type === "grocery") {
+    return `
+      <label>
+        Category
+        <select class="field" name="category" data-grocery-category-select>
+          <option value="">Choose category</option>
+          ${groceryCategoryOptions().map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join("")}
+          <option value="${NEW_GROCERY_CATEGORY_VALUE}">Add new category...</option>
+        </select>
+      </label>
+      <label data-new-grocery-category-field hidden>
+        New category
+        <input class="field" name="new_category" placeholder="Type new category" />
+      </label>
+    `;
+  }
+
+  const placeholder = type === "activity_idea"
+    ? "Beach, rainy day, restaurant..."
+    : type === "meal"
+      ? "Dinner, easy, kid-friendly..."
+      : "Beach, house, breakfast...";
+
+  return `
+    <label>
+      Category
+      <input class="field" name="category" placeholder="${placeholder}" />
+    </label>
+  `;
+}
+
 function renderItem(item) {
   const owner = item.owner || "Unclaimed";
   const canClaim = !item.owner || item.owner !== state.user;
+  const supportsCompletion = item.type === "grocery" || item.type === "supply";
+  const completedLabel = item.type === "grocery" ? "Bought" : item.type === "supply" ? "Packed/done" : "Done";
+  const needsExpand = (item.details || "").length > 120;
   return `
-    <article class="item" data-item-id="${item.id}">
-      <div>
-        <h3>${escapeHtml(item.title)}</h3>
-        <p class="muted">${escapeHtml(item.details || "")}</p>
+    <article class="item ${item.completed ? "completed" : ""} ${item.owner ? "claimed" : "needs-owner"}" data-item-id="${item.id}">
+      <div class="item-heading">
+        ${supportsCompletion ? `
+          <label class="item-check" title="${completedLabel}">
+            <input type="checkbox" data-toggle-complete="${item.id}" ${item.completed ? "checked" : ""} />
+            <span>${completedLabel}</span>
+          </label>
+        ` : ""}
+        <div>
+          <h3>${escapeHtml(item.title)}</h3>
+          ${!item.completed ? renderItemDetails(item.details, needsExpand) : ""}
+        </div>
       </div>
       <div class="tag-row">
+        ${!item.owner ? `<span class="tag needs-tag">Needs someone</span>` : ""}
         ${item.day ? `<span class="tag sun">${escapeHtml(item.day)}</span>` : ""}
+        ${item.time_slot ? `<span class="tag">${escapeHtml(item.time_slot)}</span>` : ""}
         ${item.meal ? `<span class="tag">${escapeHtml(item.meal)}</span>` : ""}
+        ${item.quantity ? `<span class="tag">Qty: ${escapeHtml(item.quantity)}</span>` : ""}
         ${item.category ? `<span class="tag">${escapeHtml(item.category)}</span>` : ""}
         ${item.bring_or_buy ? `<span class="tag coral">${escapeHtml(item.bring_or_buy)}</span>` : ""}
-        <span class="tag">${escapeHtml(owner)}</span>
-        ${item.created_by ? `<span class="tag">Added by ${escapeHtml(item.created_by)}</span>` : ""}
+        ${item.completed ? `<span class="tag done">Completed</span>` : ""}
+        ${item.owner ? `<span class="tag owner-tag">${escapeHtml(owner)}</span>` : ""}
+        ${item.created_by ? `<span class="tag meta-tag">Added by ${escapeHtml(item.created_by)}</span>` : ""}
       </div>
       <div class="item-actions">
         <button class="secondary" data-edit="${item.id}">Edit</button>
@@ -598,6 +1338,57 @@ function renderItem(item) {
       </div>
     </article>
   `;
+}
+
+function renderItemDetails(details = "", expandable = false) {
+  if (!details) return "";
+  if (!expandable) return `<p class="item-detail-preview">${escapeHtml(details)}</p>`;
+  return `
+    <p class="item-detail-preview">${escapeHtml(details)}</p>
+    <details class="item-details">
+      <summary>More</summary>
+      <p>${escapeHtml(details)}</p>
+    </details>
+  `;
+}
+
+function newMealSlotItem(day, meal, owner = "") {
+  const optional = OPTIONAL_MEALS.includes(meal);
+  return {
+    id: uid("meal"),
+    type: "meal",
+    title: optional ? "Shared snacks" : meal,
+    details: "",
+    day,
+    meal,
+    category: optional ? "Optional shared snack" : "Standard meal slot",
+    owner,
+    status: owner ? "Claimed" : "Unclaimed",
+    bring_or_buy: "Decide later",
+    created_by: state.user || "Unknown family",
+    updated_by: state.user || "Unknown family"
+  };
+}
+
+function openMealSlotForm(day, meal) {
+  const formShell = document.getElementById("mealForm");
+  if (!formShell) return;
+  formShell.hidden = false;
+
+  const form = formShell.querySelector("form");
+  form.reset();
+  form.elements.id.value = "";
+  form.elements.title.value = OPTIONAL_MEALS.includes(meal) ? "Shared snacks" : meal;
+  form.elements.day.value = day;
+  form.elements.meal.value = meal;
+  form.elements.category.value = OPTIONAL_MEALS.includes(meal) ? "Optional shared snack" : "Standard meal slot";
+  form.elements.owner.value = "";
+  form.elements.bring_or_buy.value = "Decide later";
+  formShell.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function claimMealSlot(day, meal) {
+  saveItem(newMealSlotItem(day, meal, state.user));
 }
 
 function bindEvents() {
@@ -625,7 +1416,54 @@ function bindEvents() {
     });
   });
 
-  document.getElementById("importProperty")?.addEventListener("click", importPropertyDetails);
+  document.querySelectorAll("[data-grocery-category]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.groceryCategory = button.dataset.groceryCategory;
+      render();
+    });
+  });
+
+  document.querySelectorAll("[data-grocery-category-select]").forEach((select) => {
+    select.addEventListener("change", () => syncNewGroceryCategoryField(select));
+    syncNewGroceryCategoryField(select);
+  });
+
+  document.querySelectorAll("[data-time-select]").forEach((select) => {
+    select.addEventListener("change", () => syncSpecificTimeField(select));
+    syncSpecificTimeField(select);
+  });
+
+  document.querySelectorAll("[data-meal-day]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.mealDay = button.dataset.mealDay;
+      render();
+    });
+  });
+
+  document.querySelectorAll("[data-photo-index]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.photoIndex = Number(button.dataset.photoIndex) || 0;
+      render();
+    });
+  });
+
+  document.querySelectorAll("[data-photo-step]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const step = Number(button.dataset.photoStep) || 0;
+      state.photoIndex = (state.photoIndex + step + HOUSE_PHOTOS.length) % HOUSE_PHOTOS.length;
+      render();
+    });
+  });
+
+  document.getElementById("houseInfoForm")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.currentTarget).entries());
+    saveHouseInfo({
+      ...state.houseInfo,
+      ...data,
+      propertyFacts: state.houseInfo.propertyFacts
+    });
+  });
 
   document.getElementById("chatForm")?.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -636,14 +1474,82 @@ function bindEvents() {
     }
   });
 
+  document.getElementById("quoteForm")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const text = new FormData(event.currentTarget).get("quote").trim();
+    if (!text) return;
+    saveMemoryBoard({
+      quotes: [
+        {
+          id: uid("quote"),
+          text,
+          author: state.user || "Someone",
+          createdAt: new Date().toISOString(),
+          reactions: {},
+          comments: []
+        },
+        ...(state.memoryBoard.quotes || [])
+      ]
+    });
+  });
+
+  document.querySelectorAll("[data-comment-quote]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const text = new FormData(form).get("comment").trim();
+      if (!text) return;
+      const quotes = (state.memoryBoard.quotes || []).map((quote) => {
+        if (quote.id !== form.dataset.commentQuote) return quote;
+        return {
+          ...quote,
+          comments: [
+            ...(quote.comments || []),
+            {
+              id: uid("comment"),
+              text,
+              author: state.user || "Someone",
+              createdAt: new Date().toISOString()
+            }
+          ]
+        };
+      });
+      saveMemoryBoard({ quotes });
+    });
+  });
+
+  document.querySelectorAll("[data-react-quote]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const quotes = (state.memoryBoard.quotes || []).map((quote) => {
+        if (quote.id !== button.dataset.reactQuote) return quote;
+        const reactions = { ...(quote.reactions || {}) };
+        const families = new Set(reactions[button.dataset.reaction] || []);
+        if (families.has(state.user)) families.delete(state.user);
+        else families.add(state.user);
+        reactions[button.dataset.reaction] = [...families];
+        return { ...quote, reactions };
+      });
+      saveMemoryBoard({ quotes });
+    });
+  });
+
   document.querySelectorAll("[data-open-form]").forEach((button) => {
     button.addEventListener("click", () => {
       const form = document.getElementById(`${button.dataset.openForm}Form`);
       form.hidden = false;
       form.querySelector("form").reset();
       form.querySelector("[name=id]").value = "";
+      form.querySelectorAll("[data-grocery-category-select]").forEach(syncNewGroceryCategoryField);
+      form.querySelectorAll("[data-time-select]").forEach(syncSpecificTimeField);
       form.scrollIntoView({ behavior: "smooth", block: "start" });
     });
+  });
+
+  document.querySelectorAll("[data-edit-slot-day]").forEach((button) => {
+    button.addEventListener("click", () => openMealSlotForm(button.dataset.editSlotDay, button.dataset.editSlotMeal));
+  });
+
+  document.querySelectorAll("[data-claim-slot-day]").forEach((button) => {
+    button.addEventListener("click", () => claimMealSlot(button.dataset.claimSlotDay, button.dataset.claimSlotMeal));
   });
 
   document.querySelectorAll("[data-close-form]").forEach((button) => {
@@ -658,18 +1564,23 @@ function bindEvents() {
       const type = form.dataset.formType;
       const data = Object.fromEntries(new FormData(form).entries());
       const existing = state.items.find((item) => item.id === data.id);
+      const savedType = type === "activity_idea" ? "schedule_note" : type;
       const item = {
         ...(existing || {}),
         id: data.id || uid(type),
-        type,
+        type: savedType,
         title: data.title.trim(),
         details: data.details.trim(),
         day: data.day || "",
+        time_slot: resolveScheduleTime(data),
         meal: data.meal || "",
-        category: data.category || "",
+        category: resolveItemCategory(type, data),
         owner: data.owner || "",
-        status: data.owner ? "Claimed" : type === "schedule_note" ? "Suggestion" : "Unclaimed",
+        status: type === "activity_idea" ? "Idea" : data.owner ? "Claimed" : type === "schedule_note" ? "Suggestion" : "Unclaimed",
         bring_or_buy: data.bring_or_buy || "",
+        quantity: data.quantity || "",
+        completed: existing?.completed || false,
+        votes: existing?.votes || {},
         created_by: existing?.created_by || state.user || "Unknown family",
         updated_by: state.user || "Unknown family"
       };
@@ -694,9 +1605,65 @@ function bindEvents() {
     });
   });
 
+  document.querySelectorAll("[data-toggle-complete]").forEach((checkbox) => {
+    checkbox.addEventListener("change", () => {
+      const item = state.items.find((candidate) => candidate.id === checkbox.dataset.toggleComplete);
+      if (!item) return;
+      saveItem({
+        ...item,
+        completed: checkbox.checked,
+        status: checkbox.checked ? "Completed" : item.owner ? "Claimed" : "Unclaimed"
+      });
+    });
+  });
+
+  document.querySelectorAll("[data-hide-completed]").forEach((checkbox) => {
+    checkbox.addEventListener("change", () => {
+      state.hideCompleted[checkbox.dataset.hideCompleted] = checkbox.checked;
+      render();
+    });
+  });
+
   document.querySelectorAll("[data-delete]").forEach((button) => {
     button.addEventListener("click", () => {
       if (confirm("Delete this item?")) deleteItem(button.dataset.delete);
+    });
+  });
+
+  document.querySelectorAll("[data-vote-idea]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const item = state.items.find((candidate) => candidate.id === button.dataset.voteIdea);
+      if (!item || !state.user) return;
+      const votes = { ...(item.votes || {}) };
+      votes[state.user] = button.dataset.voteValue;
+      saveItem({ ...item, votes });
+    });
+  });
+
+  document.querySelectorAll("[data-drag-idea]").forEach((card) => {
+    card.addEventListener("dragstart", (event) => {
+      event.dataTransfer.setData("text/plain", card.dataset.dragIdea);
+      event.dataTransfer.effectAllowed = "move";
+    });
+  });
+
+  document.querySelectorAll("[data-schedule-day]").forEach((zone) => {
+    zone.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      zone.classList.add("drag-over");
+    });
+    zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
+    zone.addEventListener("drop", (event) => {
+      event.preventDefault();
+      zone.classList.remove("drag-over");
+      const id = event.dataTransfer.getData("text/plain");
+      const item = state.items.find((candidate) => candidate.id === id);
+      if (!item) return;
+      saveItem({
+        ...item,
+        day: zone.dataset.scheduleDay,
+        status: "Scheduled"
+      });
     });
   });
 
@@ -728,64 +1695,113 @@ async function checkBackendHealth() {
   }
 }
 
-async function importPropertyDetails() {
-  const button = document.getElementById("importProperty");
-  if (button) {
-    button.disabled = true;
-    button.textContent = "Importing...";
-  }
-
-  try {
-    const response = await fetch(`/.netlify/functions/property-info?url=${encodeURIComponent(PROPERTY_URL)}`);
-    if (!response.ok) throw new Error(await response.text());
-    const property = await response.json();
-    saveProperty(property);
-    state.chat.push({
-      role: "assistant",
-      text: "I imported the public Carolina Sunrise listing details I could read. Ask me about the address, bedrooms, bathrooms, sleeps count, amenities, or property notes."
-    });
-    render();
-  } catch (error) {
-    alert(`I could not import the property page from this preview.\n\nOn Netlify, the serverless function can fetch the listing. Locally, run with Netlify Dev or paste the property details manually into General Info.\n\n${error.message}`);
-    render();
-  }
-}
-
 function fillEditForm(id) {
   const item = state.items.find((candidate) => candidate.id === id);
   if (!item) return;
-  const formShell = document.getElementById(`${item.type}Form`);
+  const formType = item.category === ACTIVITY_IDEA_CATEGORY ? "activity_idea" : item.type;
+  const formShell = document.getElementById(`${formType}Form`);
   formShell.hidden = false;
   const form = formShell.querySelector("form");
-  ["id", "title", "details", "day", "meal", "category", "owner", "bring_or_buy"].forEach((name) => {
+  ["id", "title", "details", "day", "time_slot", "meal", "category", "owner", "bring_or_buy", "quantity"].forEach((name) => {
     if (form.elements[name]) form.elements[name].value = item[name] || "";
   });
+  if ((formType === "schedule_note" || formType === "activity_idea") && form.elements.time_slot) {
+    const options = [...form.elements.time_slot.options].map((option) => option.value);
+    if (item.time_slot && !options.includes(item.time_slot)) {
+      form.elements.time_slot.value = SPECIFIC_TIME_VALUE;
+      form.elements.specific_time.value = item.time_slot;
+    }
+    syncSpecificTimeField(form.elements.time_slot);
+  }
+  if (formType === "grocery" && form.elements.category) {
+    const options = [...form.elements.category.options].map((option) => option.value);
+    if (item.category && !options.includes(item.category)) {
+      form.elements.category.value = NEW_GROCERY_CATEGORY_VALUE;
+      form.elements.new_category.value = item.category;
+    }
+    syncNewGroceryCategoryField(form.elements.category);
+  }
   formShell.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function askQuestion(question) {
+function syncNewGroceryCategoryField(select) {
+  const form = select.closest("form");
+  const field = form?.querySelector("[data-new-grocery-category-field]");
+  const input = form?.elements.new_category;
+  const isAdding = select.value === NEW_GROCERY_CATEGORY_VALUE;
+  if (!field || !input) return;
+  field.hidden = !isAdding;
+  input.required = isAdding;
+  if (!isAdding) input.value = "";
+}
+
+function syncSpecificTimeField(select) {
+  const form = select.closest("form");
+  const field = form?.querySelector("[data-specific-time-field]");
+  const input = form?.elements.specific_time;
+  const isSpecific = select.value === SPECIFIC_TIME_VALUE;
+  if (!field || !input) return;
+  field.hidden = !isSpecific;
+  input.required = isSpecific;
+  if (!isSpecific) input.value = "";
+}
+
+async function askQuestion(question) {
   state.chat.push({ role: "user", text: question });
-  state.chat.push({ role: "assistant", text: answerQuestion(question) });
+  state.chat.push({ role: "assistant", text: "Thinking..." });
   render();
+  const pendingIndex = state.chat.length - 1;
+
+  try {
+    const response = await backendRequest("trip-chat", {
+      method: "POST",
+      body: JSON.stringify({
+        question,
+        context: buildTripContext(),
+        recentMessages: state.chat.slice(-8, -1)
+      })
+    });
+    state.chat[pendingIndex] = {
+      role: "assistant",
+      text: response.answer || answerQuestion(question)
+    };
+  } catch (error) {
+    state.chat[pendingIndex] = {
+      role: "assistant",
+      text: `${answerQuestion(question)}\n\nAI chat is not connected yet. Add OPENAI_API_KEY in Netlify environment variables to enable natural-language answers.`
+    };
+  }
+  render();
+}
+
+function buildTripContext() {
+  return {
+    trip: {
+      name: "2026 Fill Family Beach Week",
+      location: "North Myrtle Beach",
+      dates: DAYS,
+      families: FAMILIES,
+      selectedFamily: state.user
+    },
+    houseInfo: state.houseInfo,
+    meals: state.items.filter((item) => item.type === "meal"),
+    groceries: state.items.filter((item) => item.type === "grocery"),
+    supplies: state.items.filter((item) => item.type === "supply"),
+    schedule: state.items.filter((item) => item.type === "schedule_note" && item.category !== ACTIVITY_IDEA_CATEGORY),
+    activityIdeas: state.items.filter((item) => item.type === "schedule_note" && item.category === ACTIVITY_IDEA_CATEGORY)
+  };
 }
 
 function answerQuestion(question) {
   const normalized = question.toLowerCase();
-  const property = state.property;
 
-  if (property && ["property", "house", "address", "room", "bedroom", "bathroom", "sleep", "amenity", "pool", "parking"].some((word) => normalized.includes(word))) {
-    const facts = [
-      property.address ? `Address: ${property.address}` : "",
-      property.bedrooms || property.bathrooms || property.sleeps ? `Rooms: ${[property.bedrooms, property.bathrooms, property.sleeps].filter(Boolean).join(", ")}` : "",
-      property.amenities?.length ? `Amenities found: ${property.amenities.slice(0, 12).join(", ")}` : "",
-      property.summary
-    ].filter(Boolean);
-    return facts.join(" ");
+  if (!(normalized.includes("unclaimed") || normalized.includes("need")) && ["property", "house", "address", "room", "bedroom", "bathroom", "sleep", "amenity", "pool", "parking", "wifi", "wi-fi", "door", "code", "trash", "linen", "towel", "rules", "bedding", "beds", "bed setup", "check-in", "check out", "checkout"].some((word) => normalized.includes(word))) {
+    return answerHouseQuestion(normalized);
   }
 
   if (normalized.includes("unclaimed") || normalized.includes("need")) {
     if (normalized.includes("meal")) {
-      const openMeals = state.items.filter((item) => item.type === "meal" && !item.owner);
+      const openMeals = getOpenMealSlots();
       return openMeals.length
         ? `Meals still needing families: ${openMeals.map((item) => `${item.day} ${item.meal}: ${item.title}`).join("; ")}.`
         : "All meals currently have a family assigned.";
@@ -804,10 +1820,10 @@ function answerQuestion(question) {
     }
   }
 
-  if (normalized.includes("schedule") || normalized.includes("event") || normalized.includes("activity")) {
+  if (normalized.includes("schedule") || normalized.includes("event") || normalized.includes("activity") || normalized.includes("activities") || normalized.includes("planned")) {
     const events = state.items.filter((item) => item.type === "schedule_note");
     return events.length
-      ? `Current schedule notes: ${events.map((item) => `${item.day || "Any day"}: ${item.title} (${item.created_by || "Planner"})`).join("; ")}.`
+      ? `Here is what is on the schedule: ${events.map((item) => `${item.day || "Any day"}${item.time_slot ? ` ${item.time_slot}` : ""}: ${item.title} (${item.created_by || "Planner"})`).join("; ")}.`
       : "No schedule events have been added yet.";
   }
 
@@ -822,4 +1838,89 @@ function answerQuestion(question) {
   return "I do not have that detail yet. Add it to General Info, the Meal Plan, Groceries, Supplies, or Weekly Schedule, and I can use it in future answers.";
 }
 
-loadItems().then(render);
+function answerHouseQuestion(normalized) {
+  const info = state.houseInfo;
+  const facts = info.propertyFacts || {};
+  const amenities = facts.amenities || [];
+  const bedding = facts.bedding || [];
+
+  if (normalized.includes("bedding") || normalized.includes("bed setup") || normalized.includes("beds") || normalized.includes("bed size") || normalized.includes("bed sizes")) {
+    return bedding.length
+      ? `The bedroom setup is: ${bedding.join("; ")}. Overall, the house has ${facts.bedrooms || "7"} bedrooms and sleeps ${facts.sleeps || "24"}.`
+      : "Bedding details have not been added yet.";
+  }
+
+  if (normalized.includes("bedroom") || normalized.includes("bed room")) {
+    return `Carolina Sunrise has ${facts.bedrooms || "7"} bedrooms. The listing says it sleeps ${facts.sleeps || "24"} people.`;
+  }
+
+  if (normalized.includes("bathroom") || normalized.includes("bath room") || normalized.includes("bath")) {
+    return `The house has ${facts.bathrooms || "7 full"} bathrooms.`;
+  }
+
+  if (normalized.includes("sleep") || normalized.includes("sleeps") || normalized.includes("people")) {
+    return `The house sleeps ${facts.sleeps || "24"} people across ${facts.bedrooms || "7"} bedrooms.`;
+  }
+
+  if (normalized.includes("address") || normalized.includes("where")) {
+    return `The house is at ${info.address || HOUSE_ADDRESS}.`;
+  }
+
+  if (normalized.includes("parking") || normalized.includes("pass")) {
+    return `There are ${facts.parkingPasses || "9"} parking passes and 9 on-site parking spaces. The listing says no motorcycles and no trailers.`;
+  }
+
+  if (normalized.includes("pool")) {
+    return amenities.some((item) => item.toLowerCase().includes("pool"))
+      ? "Yes, Carolina Sunrise has a private outdoor pool. The listing describes it as a 12 x 28 rectangular pool."
+      : "I do not see pool details saved yet.";
+  }
+
+  if (normalized.includes("wifi") || normalized.includes("wi-fi") || normalized.includes("wireless")) {
+    return info.wifi
+      ? `Wi-Fi info: ${info.wifi}.`
+      : "The listing says wireless internet is available. The actual Wi-Fi name/password have not been added yet.";
+  }
+
+  if (normalized.includes("door") || normalized.includes("code")) {
+    return info.doorCode
+      ? `Door code: ${info.doorCode}.`
+      : "The door code has not been added yet.";
+  }
+
+  if (normalized.includes("check-in") || normalized.includes("check in")) {
+    return info.checkInTime
+      ? `Check-in is ${info.checkInTime}.`
+      : `The listing says summer check-in is Saturday. The exact check-in time has not been added yet.`;
+  }
+
+  if (normalized.includes("checkout") || normalized.includes("check-out") || normalized.includes("check out")) {
+    return info.checkOutTime
+      ? `Check-out is ${info.checkOutTime}.`
+      : "The exact check-out time has not been added yet.";
+  }
+
+  if (normalized.includes("amenity") || normalized.includes("amenities")) {
+    return amenities.length
+      ? `Main amenities include ${amenities.slice(0, 10).join(", ")}.`
+      : "Amenities have not been added yet.";
+  }
+
+  if (normalized.includes("trash")) {
+    return info.trashInstructions ? `Trash instructions: ${info.trashInstructions}.` : "Trash instructions have not been added yet.";
+  }
+
+  if (normalized.includes("linen") || normalized.includes("towel")) {
+    return info.linenTowelNotes ? `Linen and towel notes: ${info.linenTowelNotes}.` : "Linen and towel notes have not been added yet.";
+  }
+
+  if (normalized.includes("rules") || normalized.includes("smoking") || normalized.includes("pets")) {
+    return info.houseRules
+      ? `House rules: ${info.houseRules}.`
+      : "The listing says no smoking, no pets, no motorcycles, no trailers, and no house parties.";
+  }
+
+  return `Carolina Sunrise is an oceanfront house in Crescent Beach with ${facts.bedrooms || "7"} bedrooms, ${facts.bathrooms || "7 full"} bathrooms, and room for ${facts.sleeps || "24"} people. The address is ${info.address || HOUSE_ADDRESS}.`;
+}
+
+Promise.all([loadItems(), loadHouseInfo(), loadMemoryBoard()]).then(render);
