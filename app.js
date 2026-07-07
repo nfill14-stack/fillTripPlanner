@@ -596,14 +596,12 @@ function renderNav() {
 function renderMobileNav() {
   const views = [
     ["home", "Home", "home"],
-    ["info", "Info", "info"],
-    ["mine", "Mine", "family"],
+    ["info", "Trip Info", "info"],
     ["meals", "Meals", "meals"],
-    ["groceries", "Food", "cart"],
-    ["supplies", "Pack", "bag"],
-    ["schedule", "Plans", "calendar"],
-    ["memories", "Photos", "photos"],
-    ["settings", "Settings", "settings"]
+    ["groceries", "Groceries", "cart"],
+    ["supplies", "Packing", "bag"],
+    ["schedule", "Schedule", "calendar"],
+    ["memories", "Memories", "photos"]
   ];
   return `
     <nav class="mobile-nav" aria-label="Mobile navigation">
