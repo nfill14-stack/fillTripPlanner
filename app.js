@@ -638,6 +638,13 @@ function renderUserGate() {
 function renderHome() {
   const openMeals = getOpenMealSlots().slice(0, 3);
   const openGroceries = state.items.filter((item) => item.type === "grocery" && !item.owner && !item.completed);
+  const groceryCategoryCounts = groceryCategoryOptions()
+    .map((category) => ({
+      category,
+      count: openGroceries.filter((item) => item.category === category).length
+    }))
+    .filter((entry) => entry.count > 0)
+    .slice(0, 4);
   const responsibilities = state.items.filter((item) => item.owner === state.user).slice(0, 4);
   const scheduleItems = state.items
     .filter((item) => item.type === "schedule_note" && item.category !== ACTIVITY_IDEA_CATEGORY)
@@ -726,10 +733,9 @@ function renderHome() {
           </div>
         </div>
         <div class="mini-list">
-          ${groceryCategoryOptions().slice(0, 4).map((category) => {
-            const count = openGroceries.filter((item) => item.category === category).length;
-            return `<div class="icon-row">${icon("cart", "mini-icon")}<div><strong>${escapeHtml(category)}</strong><span>${count} items</span></div></div>`;
-          }).join("")}
+          ${groceryCategoryCounts.length
+            ? groceryCategoryCounts.map(({ category, count }) => `<div class="icon-row">${icon("cart", "mini-icon")}<div><strong>${escapeHtml(category)}</strong><span>${count} items</span></div></div>`).join("")
+            : `<div class="icon-row">${icon("cart", "mini-icon")}<div><strong>Nothing unclaimed</strong><span>Grocery list is covered right now.</span></div></div>`}
         </div>
         <button class="secondary" data-view="groceries">View Groceries</button>
       </article>
@@ -1250,9 +1256,18 @@ function renderGroceryCategoryFilter() {
 }
 
 function renderFamilyFilter(key, label) {
+  const options = [
+    ["all", "All"],
+    ["unclaimed", "Unclaimed"],
+    [state.user, "Mine"],
+    ...FAMILIES.filter((family) => family !== state.user).map((family) => [family, family])
+  ].filter(([value]) => value);
   return `
     <section class="filter-bar" aria-label="${escapeHtml(label)}">
       <span>${escapeHtml(label)}</span>
+      <select class="field mobile-filter-select" data-filter-select="${key}" aria-label="${escapeHtml(label)}">
+        ${options.map(([value, text]) => `<option value="${escapeHtml(value)}" ${state.filters[key] === value ? "selected" : ""}>${escapeHtml(text)}</option>`).join("")}
+      </select>
       <button class="${state.filters[key] === "all" ? "active" : ""}" data-filter-key="${key}" data-filter-value="all">All</button>
       <button class="${state.filters[key] === "unclaimed" ? "active" : ""}" data-filter-key="${key}" data-filter-value="unclaimed">Unclaimed</button>
       <button class="${state.filters[key] === state.user ? "active" : ""}" data-filter-key="${key}" data-filter-value="${escapeHtml(state.user)}">Mine</button>
@@ -1338,10 +1353,13 @@ function renderActivityIdeaCard(item, counts, popular) {
           </button>
         `).join("")}
       </div>
-      <div class="item-actions">
-        <button class="secondary" data-edit="${item.id}">Edit</button>
-        <button class="danger" data-delete="${item.id}">Delete</button>
-      </div>
+      <details class="overflow-menu activity-menu">
+        <summary aria-label="Activity idea actions">...</summary>
+        <div>
+          <button class="secondary" data-edit="${item.id}">Edit</button>
+          <button class="danger" data-delete="${item.id}">Delete</button>
+        </div>
+      </details>
     </article>
   `;
 }
@@ -1430,8 +1448,6 @@ function renderInfo() {
         <div class="fact-grid">
           ${renderFact("Location", facts.location)}
           ${renderFact("Area", facts.area)}
-          ${renderFact("Reservations", facts.reservations)}
-          ${renderFact("Summer Check-in", facts.summerCheckIn)}
           ${renderFact("Bedrooms", facts.bedrooms)}
           ${renderFact("Sleeps", facts.sleeps)}
           ${renderFact("Bathrooms", facts.bathrooms)}
@@ -1636,6 +1652,8 @@ function renderCategoryField(type) {
 }
 
 function renderItem(item) {
+  if (item.type === "grocery" || item.type === "supply") return renderChecklistItem(item);
+
   const owner = item.owner || "Unclaimed";
   const canClaim = !item.owner || item.owner !== state.user;
   const supportsCompletion = item.type === "grocery" || item.type === "supply";
@@ -1672,6 +1690,41 @@ function renderItem(item) {
         <button class="secondary" data-claim="${item.id}">${canClaim ? "Claim" : "Release"}</button>
         ${item.status !== "Pinned" ? `<button class="danger" data-delete="${item.id}">Delete</button>` : ""}
       </div>
+    </article>
+  `;
+}
+
+function renderChecklistItem(item) {
+  const owner = item.owner || "";
+  const canClaim = !owner || owner !== state.user;
+  const completedLabel = item.type === "grocery" ? "Bought" : "Packed";
+  return `
+    <article class="checklist-item ${item.completed ? "completed" : ""} ${owner ? "claimed" : "needs-owner"}" data-item-id="${item.id}">
+      <label class="checklist-box" title="${completedLabel}">
+        <input type="checkbox" data-toggle-complete="${item.id}" ${item.completed ? "checked" : ""} />
+        <span></span>
+      </label>
+      <div class="checklist-main">
+        <div class="checklist-title-row">
+          <h3>${escapeHtml(item.title)}</h3>
+          <span class="status-chip ${item.completed ? "done" : owner ? "claimed" : "needs"}">${item.completed ? "Done" : owner ? "Claimed" : "Needs someone"}</span>
+        </div>
+        <div class="checklist-meta">
+          ${item.quantity ? `<span>Qty: ${escapeHtml(item.quantity)}</span>` : ""}
+          ${item.category ? `<span>${escapeHtml(item.category)}</span>` : ""}
+          ${item.bring_or_buy ? `<span>${escapeHtml(item.bring_or_buy)}</span>` : ""}
+          ${owner ? `<span>${escapeHtml(owner)}</span>` : ""}
+        </div>
+      </div>
+      <details class="overflow-menu">
+        <summary aria-label="Item actions">...</summary>
+        <div>
+          ${item.details ? `<p>${escapeHtml(item.details)}</p>` : ""}
+          <button class="secondary" data-edit="${item.id}">Edit</button>
+          <button class="secondary" data-claim="${item.id}">${canClaim ? "Claim" : "Release"}</button>
+          ${item.status !== "Pinned" ? `<button class="danger" data-delete="${item.id}">Delete</button>` : ""}
+        </div>
+      </details>
     </article>
   `;
 }
@@ -1748,6 +1801,13 @@ function bindEvents() {
   document.querySelectorAll("[data-filter-key]").forEach((button) => {
     button.addEventListener("click", () => {
       state.filters[button.dataset.filterKey] = button.dataset.filterValue;
+      render();
+    });
+  });
+
+  document.querySelectorAll("[data-filter-select]").forEach((select) => {
+    select.addEventListener("change", () => {
+      state.filters[select.dataset.filterSelect] = select.value;
       render();
     });
   });
