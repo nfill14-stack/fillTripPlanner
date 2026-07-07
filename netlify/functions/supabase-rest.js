@@ -22,11 +22,24 @@ async function supabase(path, options = {}) {
 
   if (!response.ok) {
     const text = await response.text();
-    throw new Error(text || `Supabase request failed with ${response.status}.`);
+    throw new Error(readableSupabaseError(text, response.status, response.headers.get("content-type") || ""));
   }
 
   if (response.status === 204) return null;
   return response.json();
+}
+
+function readableSupabaseError(text, status, contentType = "") {
+  const trimmed = String(text || "").trim();
+  const looksHtml = contentType.toLowerCase().includes("text/html") || /^<!doctype/i.test(trimmed) || /^<html/i.test(trimmed);
+  if (looksHtml) return `Supabase returned HTML instead of JSON (${status}).`;
+
+  try {
+    const parsed = JSON.parse(trimmed);
+    return parsed.message || parsed.error_description || parsed.error || `Supabase request failed with ${status}.`;
+  } catch {
+    return trimmed ? trimmed.slice(0, 240) : `Supabase request failed with ${status}.`;
+  }
 }
 
 function json(statusCode, body) {

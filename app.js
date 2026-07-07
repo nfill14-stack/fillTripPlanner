@@ -28,6 +28,7 @@ const ICON_PATHS = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   bolt: '<path d="m13 2-9 13h8l-1 7 9-13h-8l1-7Z"/>',
   waves: '<path d="M2 16c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 20c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/>',
+  switch: '<path d="M16 3h5v5"/><path d="M21 3 14 10"/><path d="M8 21H3v-5"/><path d="m3 21 7-7"/>',
   chevron: '<path d="m9 18 6-6-6-6"/>'
 };
 
@@ -98,6 +99,7 @@ const OPTIONAL_MEALS = ["Snack"];
 
 const STORE_KEY = "fill-family-beach-week-state-v1";
 const USER_KEY = "fill-family-beach-week-user";
+const TOUR_KEY = "fill-family-beach-week-tour-seen";
 const PROPERTY_URL = "https://reservations.elliottrealty.com/house/carolina-sunrise/";
 const HOUSE_INFO_KEY = "fill-family-beach-week-house-info";
 const HOUSE_ADDRESS = "2021 South Ocean Blvd, North Myrtle Beach, SC";
@@ -107,6 +109,53 @@ const GOOGLE_PHOTOS_QR = `https://api.qrserver.com/v1/create-qr-code/?size=140x1
 const REACTIONS = ["😂", "❤️", "🤯", "🏖️"];
 
 const seedItems = [];
+const TOUR_STEPS = [
+  {
+    id: "family-picker",
+    view: "home",
+    selector: "[data-tour='family-picker']",
+    mobileFocusSelector: "[data-tour='mobile-family-picker']",
+    title: "Pick Your Family",
+    text: "Use this to choose who you are planning as. You can switch families any time."
+  },
+  {
+    id: "wifi-info",
+    view: "info",
+    selector: "[data-tour='practical-info']",
+    secondarySelector: "[data-tour='wifi-info']",
+    allowTallHighlight: true,
+    title: "Practical Info & Wi-Fi",
+    text: "Trip Info keeps the practical house details everyone will ask for. The Wi-Fi row is called out inside this box."
+  },
+  {
+    id: "directions-button",
+    view: "info",
+    selector: "[data-tour='directions-button']",
+    title: "Directions to House",
+    text: "Tap this button to open Google Maps directions straight to Carolina Sunrise."
+  },
+  {
+    id: "claim-meals",
+    view: "meals",
+    selector: "[data-tour='claim-meals']",
+    title: "Claim Meals",
+    text: "Open meal slots have a Claim button so your family can take responsibility for a meal."
+  },
+  {
+    id: "add-grocery-packing",
+    view: "groceries",
+    selector: "[data-tour='add-grocery-item']",
+    title: "Add Groceries & Packing",
+    text: "Use Add item on the grocery and packing list pages to add what the family needs."
+  },
+  {
+    id: "suggest-schedule-ideas",
+    view: "schedule",
+    selector: "[data-tour='suggest-schedule-ideas']",
+    title: "Suggest Schedule Ideas",
+    text: "Add activity ideas here and vote as a family so the best ideas rise to the top."
+  }
+];
 const DEFAULT_ITEM_IDS = new Set([
   "meal-sun-dinner",
   "meal-mon-dinner",
@@ -248,10 +297,20 @@ const state = {
   backendStatus: "checking",
   backendError: "",
   syncing: false,
-  avatarPreview: ""
+  avatarPreview: "",
+  toasts: [],
+  mobileAccountMenuOpen: false,
+  mobileAccountSwitcherOpen: false,
+  tour: {
+    active: false,
+    index: 0
+  }
 };
 
 const app = document.getElementById("app");
+let mobileHeaderScrollBound = false;
+let tourStartQueued = false;
+let tourPositionTimer = null;
 
 function safeJson(value, fallback) {
   try {
@@ -284,23 +343,62 @@ async function backendRequest(path, options = {}) {
       ...(options.headers || {})
     }
   });
+  const contentType = response.headers.get("content-type") || "";
   if (!response.ok) {
     const text = await response.text();
-    throw new Error(readableBackendError(text, response.status));
+    throw backendErrorFromResponse({ path, status: response.status, contentType, text });
   }
 
   if (response.status === 204) return null;
+  if (!contentType.toLowerCase().includes("application/json")) {
+    const text = await response.text();
+    throw backendErrorFromResponse({ path, status: response.status, contentType, text });
+  }
   return response.json();
 }
 
-function readableBackendError(text, status) {
+function backendErrorFromResponse({ path, status, contentType, text }) {
+  const readable = readableBackendError(text, status, contentType);
+  const error = new Error(readable.safeMessage);
+  error.safeMessage = readable.safeMessage;
+  error.technicalDetails = {
+    path,
+    status,
+    contentType,
+    body: text
+  };
+  return error;
+}
+
+function readableBackendError(text, status, contentType = "") {
+  const trimmed = String(text || "").trim();
+  const lowerType = contentType.toLowerCase();
+  const looksHtml = lowerType.includes("text/html") || /^<!doctype/i.test(trimmed) || /^<html/i.test(trimmed);
+  if (looksHtml) {
+    return {
+      safeMessage: "Cloud sync failed. Try again later.",
+      technicalMessage: `Function route returned HTML instead of JSON (${status}).`
+    };
+  }
+
   try {
-    const parsed = JSON.parse(text);
-    return parsed.error || parsed.message || `Backend request failed with ${status}`;
+    const parsed = JSON.parse(trimmed);
+    const message = parsed.error || parsed.message || `Request failed with ${status}.`;
+    if (/^<!doctype/i.test(String(message).trim()) || /^<html/i.test(String(message).trim())) {
+      return {
+        safeMessage: "Cloud sync failed. Try again later.",
+        technicalMessage: `Function returned an HTML error inside JSON (${status}).`
+      };
+    }
+    return {
+      safeMessage: String(message).slice(0, 180),
+      technicalMessage: message
+    };
   } catch {
-    return text?.startsWith("<!doctype") || text?.startsWith("<html")
-      ? `Netlify Function route was not found or returned HTML instead of JSON (${status}).`
-      : text || `Backend request failed with ${status}`;
+    return {
+      safeMessage: trimmed ? trimmed.slice(0, 180) : `Request failed with ${status}.`,
+      technicalMessage: trimmed || `Request failed with ${status}.`
+    };
   }
 }
 
@@ -373,6 +471,23 @@ function saveLocal() {
   localStorage.setItem(STORE_KEY, JSON.stringify({ items: stripDefaultItems(state.items) }));
 }
 
+function showToast(message, tone = "info") {
+  const toast = { id: uid("toast"), message, tone };
+  state.toasts = [...state.toasts.slice(-2), toast];
+  render();
+  setTimeout(() => {
+    state.toasts = state.toasts.filter((candidate) => candidate.id !== toast.id);
+    render();
+  }, 5200);
+}
+
+function showCloudSyncFailure(scope, error, message = "Saved on this device, but cloud sync failed. Try again later.") {
+  console.error(`${scope} cloud sync failed`, error?.technicalDetails || error);
+  state.backendStatus = "local";
+  state.backendError = error?.safeMessage || "Cloud sync failed. Try again later.";
+  showToast(message, "warning");
+}
+
 async function saveHouseInfo(info) {
   state.houseInfo = mergeHouseInfo(info);
   localStorage.setItem(HOUSE_INFO_KEY, JSON.stringify(state.houseInfo));
@@ -387,10 +502,7 @@ async function saveHouseInfo(info) {
       state.backendStatus = "connected";
       state.backendError = "";
     } catch (error) {
-      state.backendStatus = "local";
-      state.backendError = error.message;
-      alert(`Saved locally, but Supabase did not sync the house info yet.\n\n${error.message}`);
-      render();
+      showCloudSyncFailure("House info", error);
     }
   }
 }
@@ -411,10 +523,7 @@ async function saveMemoryBoard(memoryBoard) {
       state.backendStatus = "connected";
       state.backendError = "";
     } catch (error) {
-      state.backendStatus = "local";
-      state.backendError = error.message;
-      alert(`Saved locally, but Supabase did not sync the quote board yet.\n\n${error.message}`);
-      render();
+      showCloudSyncFailure("Memory board", error);
     }
   }
 }
@@ -438,9 +547,7 @@ async function saveItem(item) {
       state.backendStatus = "connected";
       state.backendError = "";
     } catch (error) {
-      state.backendStatus = "local";
-      state.backendError = error.message;
-      alert(`Saved locally, but Supabase did not accept the change yet.\n\n${error.message}`);
+      showCloudSyncFailure("Planner item", error);
     }
   }
 }
@@ -456,15 +563,15 @@ async function deleteItem(id) {
       state.backendStatus = "connected";
       state.backendError = "";
     } catch (error) {
-      state.backendStatus = "local";
-      state.backendError = error.message;
-      alert(`Deleted locally, but Supabase did not sync the delete yet.\n\n${error.message}`);
+      showCloudSyncFailure("Planner item delete", error, "Updated on this device, but cloud sync failed. Try again later.");
     }
   }
 }
 
 function setUser(user) {
   state.user = user;
+  state.mobileAccountMenuOpen = false;
+  state.mobileAccountSwitcherOpen = false;
   localStorage.setItem(USER_KEY, user);
   if (shouldAttemptBackend() && user) {
     backendRequest("family-profile", {
@@ -525,6 +632,45 @@ function renderAvatarModal() {
   `;
 }
 
+function renderTourOverlay() {
+  if (!state.tour.active) return "";
+  const step = TOUR_STEPS[state.tour.index];
+  if (!step) return "";
+  return `
+    <div class="tour-layer" role="dialog" aria-live="polite" aria-label="Beach Week app tour">
+      <div class="tour-scrim tour-scrim-top"></div>
+      <div class="tour-scrim tour-scrim-right"></div>
+      <div class="tour-scrim tour-scrim-bottom"></div>
+      <div class="tour-scrim tour-scrim-left"></div>
+      <div class="tour-focus" aria-hidden="true"></div>
+      <div class="tour-secondary-focus" aria-hidden="true"></div>
+      <section class="tour-card">
+        <div class="tour-progress">Step ${state.tour.index + 1} of ${TOUR_STEPS.length}</div>
+        <h2>${escapeHtml(step.title)}</h2>
+        <p>${escapeHtml(step.text)}</p>
+        <div class="tour-actions">
+          <button class="ghost-button" type="button" data-tour-skip>${state.tour.index === TOUR_STEPS.length - 1 ? "Close" : "Skip"}</button>
+          ${state.tour.index > 0 ? `<button class="secondary" type="button" data-tour-prev>Back</button>` : ""}
+          <button class="primary" type="button" data-tour-next>${state.tour.index === TOUR_STEPS.length - 1 ? "Finish" : "Next"}</button>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function renderToasts() {
+  if (!state.toasts.length) return "";
+  return `
+    <div class="toast-stack" role="status" aria-live="polite">
+      ${state.toasts.map((toast) => `
+        <div class="toast ${toast.tone || "info"}">
+          ${escapeHtml(toast.message)}
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
 function render() {
   app.innerHTML = `
     <div class="shell">
@@ -536,6 +682,8 @@ function render() {
       ${renderMobileNav()}
     </div>
     ${renderAvatarModal()}
+    ${renderTourOverlay()}
+    ${renderToasts()}
   `;
   bindEvents();
 }
@@ -550,7 +698,7 @@ function renderTopbar() {
           <span>${icon("pin")} North Myrtle Beach, SC · July 18-24, 2026</span>
         </div>
       </div>
-      <label class="user-switcher family-select-wrap">
+      <label class="user-switcher family-select-wrap" data-tour="family-picker">
         <span class="muted">Family</span>
         ${renderFamilyAvatar(state.user, "topbar-avatar")}
         <select id="userSelect">
@@ -558,6 +706,24 @@ function renderTopbar() {
           ${FAMILIES.map((family) => `<option ${family === state.user ? "selected" : ""}>${family}</option>`).join("")}
         </select>
       </label>
+      <div class="mobile-account">
+        <button class="mobile-account-trigger" type="button" data-toggle-account-menu data-tour="mobile-family-picker" aria-expanded="${state.mobileAccountMenuOpen ? "true" : "false"}">
+          <span>${escapeHtml(state.user || "Family")}</span>
+          ${icon("chevron")}
+        </button>
+        ${state.mobileAccountMenuOpen ? `
+          <div class="mobile-account-menu">
+            <button type="button" data-view="settings">${icon("settings")}<span>Settings</span></button>
+            <button type="button" data-toggle-account-switcher>${icon("switch")}<span>Switch accounts</span></button>
+            ${state.mobileAccountSwitcherOpen ? `
+              <select id="mobileUserSelect" class="field mobile-account-select" aria-label="Switch family">
+                <option value="">Select family</option>
+                ${FAMILIES.map((family) => `<option ${family === state.user ? "selected" : ""}>${family}</option>`).join("")}
+              </select>
+            ` : ""}
+          </div>
+        ` : ""}
+      </div>
     </header>
   `;
 }
@@ -623,6 +789,266 @@ function renderView() {
   return renderHome();
 }
 
+function startTour(index = 0) {
+  tourStartQueued = false;
+  const step = TOUR_STEPS[index] || TOUR_STEPS[0];
+  state.tour = { active: true, index: TOUR_STEPS.indexOf(step) };
+  state.view = step.view;
+  render();
+}
+
+function endTour(markSeen = true) {
+  state.tour = { active: false, index: 0 };
+  if (markSeen) localStorage.setItem(TOUR_KEY, "1");
+  clearTourHighlight();
+  render();
+}
+
+function maybeStartFirstRunTour() {
+  if (!state.user || state.tour.active || tourStartQueued || localStorage.getItem(TOUR_KEY)) return;
+  tourStartQueued = true;
+  setTimeout(() => startTour(0), 250);
+}
+
+function moveTour(delta) {
+  const nextIndex = state.tour.index + delta;
+  if (nextIndex < 0) return;
+  if (nextIndex >= TOUR_STEPS.length) {
+    endTour(true);
+    return;
+  }
+  state.tour.index = nextIndex;
+  state.view = TOUR_STEPS[nextIndex].view;
+  render();
+}
+
+function clearTourHighlight() {
+  if (tourPositionTimer) {
+    clearTimeout(tourPositionTimer);
+    tourPositionTimer = null;
+  }
+  document.documentElement.classList.remove("tour-active");
+  document.querySelectorAll(".tour-highlight").forEach((element) => element.classList.remove("tour-highlight"));
+  document.querySelectorAll(".tour-highlight-secondary").forEach((element) => element.classList.remove("tour-highlight-secondary"));
+  const focus = document.querySelector(".tour-focus");
+  if (focus) focus.removeAttribute("style");
+  const secondaryFocus = document.querySelector(".tour-secondary-focus");
+  if (secondaryFocus) secondaryFocus.removeAttribute("style");
+  document.querySelectorAll(".tour-scrim").forEach((scrim) => scrim.removeAttribute("style"));
+  const card = document.querySelector(".tour-card");
+  if (card) {
+    card.classList.remove("tour-card-sheet");
+    card.removeAttribute("style");
+  }
+}
+
+function isMobileTour() {
+  return window.matchMedia("(max-width: 767px)").matches;
+}
+
+function clampNumber(value, min, max) {
+  if (max < min) return min;
+  return Math.min(Math.max(value, min), max);
+}
+
+function getTourProxyTarget(target) {
+  return target;
+}
+
+function resolveTourTarget(step) {
+  if (!step) return null;
+  const preferredSelector = isMobileTour() && step.mobileFocusSelector ? step.mobileFocusSelector : step.selector;
+  const candidates = [
+    preferredSelector,
+    step.selector,
+    step.fallbackSelector
+  ].filter(Boolean);
+  let resolvedSelector = "";
+  let element = null;
+
+  for (const selector of [...new Set(candidates)]) {
+    element = document.querySelector(selector);
+    resolvedSelector = selector;
+    if (element) break;
+  }
+
+  console.debug("Tour target", step.id, resolvedSelector || step.selector, element);
+  return element ? { element, selector: resolvedSelector } : null;
+}
+
+function positionTourFocus(target, step = {}) {
+  const focus = document.querySelector(".tour-focus");
+  const card = document.querySelector(".tour-card");
+  if (!focus || !card || !target) return;
+
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  const mobile = isMobileTour();
+  const safeBottom = mobile ? 92 : 28;
+  const margin = mobile ? 10 : 18;
+  const gap = mobile ? 10 : 14;
+  const rect = target.getBoundingClientRect();
+  const maxHighlightHeight = mobile
+    ? step.allowTallHighlight
+      ? viewportHeight - safeBottom - margin * 2
+      : Math.min(180, viewportHeight * 0.28)
+    : viewportHeight * 0.72;
+  const highlightHeight = Math.max(38, Math.min(rect.height, maxHighlightHeight));
+  const highlightWidth = Math.max(72, Math.min(rect.width, viewportWidth - margin * 2));
+  const highlightTop = clampNumber(rect.top, margin, viewportHeight - safeBottom - highlightHeight - margin);
+  const highlightLeft = clampNumber(rect.left, margin, viewportWidth - highlightWidth - margin);
+
+  focus.style.top = `${highlightTop}px`;
+  focus.style.left = `${highlightLeft}px`;
+  focus.style.width = `${highlightWidth}px`;
+  focus.style.height = `${highlightHeight}px`;
+  focus.style.opacity = "1";
+  positionTourScrims(highlightTop, highlightLeft, highlightWidth, highlightHeight);
+
+  card.classList.remove("tour-card-sheet");
+  card.removeAttribute("style");
+
+  if (!mobile) return;
+
+  card.style.left = `${margin}px`;
+  card.style.right = `${margin}px`;
+  card.style.width = "auto";
+  card.style.bottom = "auto";
+  card.style.top = "auto";
+
+  const cardHeight = card.offsetHeight;
+  const belowTop = highlightTop + highlightHeight + gap;
+  const belowSpace = viewportHeight - belowTop - safeBottom - margin;
+  const aboveTop = highlightTop - cardHeight - gap;
+  const aboveSpace = highlightTop - margin;
+
+  if (belowSpace >= cardHeight) {
+    card.style.top = `${belowTop}px`;
+    return;
+  }
+
+  if (aboveSpace >= cardHeight) {
+    card.style.top = `${Math.max(margin, aboveTop)}px`;
+    return;
+  }
+
+  card.classList.add("tour-card-sheet");
+  card.style.left = "";
+  card.style.right = "";
+  card.style.top = "";
+  card.style.bottom = "";
+}
+
+function positionTourSecondaryFocus(target) {
+  const focus = document.querySelector(".tour-secondary-focus");
+  if (!focus || !target) return;
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  const margin = isMobileTour() ? 10 : 18;
+  const rect = target.getBoundingClientRect();
+  const width = Math.max(72, Math.min(rect.width, viewportWidth - margin * 2));
+  const height = Math.max(34, Math.min(rect.height, viewportHeight - margin * 2));
+  const top = clampNumber(rect.top, margin, viewportHeight - height - margin);
+  const left = clampNumber(rect.left, margin, viewportWidth - width - margin);
+
+  focus.style.top = `${top}px`;
+  focus.style.left = `${left}px`;
+  focus.style.width = `${width}px`;
+  focus.style.height = `${height}px`;
+  focus.style.opacity = "1";
+}
+
+function positionTourScrims(top, left, width, height) {
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  const right = left + width;
+  const bottom = top + height;
+  const panels = {
+    ".tour-scrim-top": {
+      top: 0,
+      left: 0,
+      width: viewportWidth,
+      height: top
+    },
+    ".tour-scrim-right": {
+      top,
+      left: right,
+      width: Math.max(0, viewportWidth - right),
+      height
+    },
+    ".tour-scrim-bottom": {
+      top: bottom,
+      left: 0,
+      width: viewportWidth,
+      height: Math.max(0, viewportHeight - bottom)
+    },
+    ".tour-scrim-left": {
+      top,
+      left: 0,
+      width: left,
+      height
+    }
+  };
+
+  Object.entries(panels).forEach(([selector, rect]) => {
+    const panel = document.querySelector(selector);
+    if (!panel) return;
+    panel.style.top = `${rect.top}px`;
+    panel.style.left = `${rect.left}px`;
+    panel.style.width = `${rect.width}px`;
+    panel.style.height = `${rect.height}px`;
+  });
+}
+
+function updateTourHighlight() {
+  clearTourHighlight();
+  if (!state.tour.active) return;
+  const step = TOUR_STEPS[state.tour.index];
+  if (!step) return;
+  if (step.view && state.view !== step.view) {
+    state.view = step.view;
+    setTimeout(render, 0);
+    return;
+  }
+  const resolved = resolveTourTarget(step);
+  if (!resolved) {
+    console.debug("Tour target missing", step.id, step.selector);
+    const message = document.querySelector(".tour-card p");
+    if (message) message.textContent = "This tour stop is not visible yet. Try the next step, or reopen the tour after the page finishes loading.";
+    document.documentElement.classList.add("tour-active");
+    document.querySelector(".tour-card")?.classList.add("tour-card-sheet");
+    return;
+  }
+  const focusTarget = getTourProxyTarget(resolved.element);
+  const secondaryTarget = step.secondarySelector ? document.querySelector(step.secondarySelector) : null;
+  if (secondaryTarget) console.debug("Tour secondary target", step.id, step.secondarySelector, secondaryTarget);
+  document.documentElement.classList.remove("tour-active");
+  focusTarget.classList.add("tour-highlight");
+  secondaryTarget?.classList.add("tour-highlight-secondary");
+  focusTarget.scrollIntoView({ behavior: "auto", block: "center", inline: "nearest" });
+  tourPositionTimer = setTimeout(() => {
+    positionTourFocus(focusTarget, step);
+    if (secondaryTarget) positionTourSecondaryFocus(secondaryTarget);
+    document.documentElement.classList.add("tour-active");
+  }, isMobileTour() ? 120 : 80);
+}
+
+function syncMobileHeaderState() {
+  const collapsed = window.matchMedia("(max-width: 767px)").matches && window.scrollY > 36;
+  document.documentElement.classList.toggle("mobile-header-collapsed", collapsed);
+}
+
+function setupMobileHeaderScroll() {
+  syncMobileHeaderState();
+  if (mobileHeaderScrollBound) return;
+  mobileHeaderScrollBound = true;
+  window.addEventListener("scroll", syncMobileHeaderState, { passive: true });
+  window.addEventListener("resize", () => {
+    syncMobileHeaderState();
+    if (state.tour.active) updateTourHighlight();
+  });
+}
+
 function renderUserGate() {
   return `
     <section class="section settings">
@@ -651,17 +1077,17 @@ function renderHome() {
     .slice(0, 3);
   const progress = tripProgress();
   return `
-    <section class="dashboard-hero">
+    <section class="dashboard-hero" data-tour="home-summary">
       <a class="album-pin" href="${GOOGLE_PHOTOS_ALBUM}" target="_blank" rel="noreferrer" aria-label="Upload photos to shared Google Photos album">
         <img src="${GOOGLE_PHOTOS_QR}" alt="QR code for shared Google Photos album" />
         <span>Upload to Cloud</span>
       </a>
       <div class="hero-copy">
         <span class="eyebrow">North Myrtle Beach</span>
-        <h2>NMB 2026</h2>
+        <h2>Fill North Myrtle Beach 2026</h2>
         <p>Meals, groceries, supplies, schedule ideas, and all the details for the Fill family week in one calm place.</p>
       </div>
-      <aside class="stay-card">
+      <aside class="stay-card" data-tour="home-stay-summary">
         <div class="stay-row">
           ${icon("pin")}
           <div>
@@ -764,7 +1190,7 @@ function renderHome() {
             <p>Get things done</p>
           </div>
         </div>
-        <div class="quick-action-grid">
+        <div class="quick-action-grid" data-tour="add-grocery-packing">
           <button data-open-form="schedule_note">${icon("calendar")}<span>Suggest Event</span></button>
           <button data-open-form="meal">${icon("meals")}<span>Add Meal</span></button>
           <button data-open-form="grocery">${icon("cart")}<span>Add Grocery</span></button>
@@ -797,7 +1223,7 @@ function renderHome() {
         <div class="chat-log" id="chatLog">
           ${state.chat.map((message) => `<div class="message ${message.role === "user" ? "user" : ""}">${escapeHtml(message.text)}</div>`).join("")}
         </div>
-        <form class="chat-form" id="chatForm">
+        <form class="chat-form" id="chatForm" data-tour="trip-chat">
           <input class="field" name="question" autocomplete="off" placeholder="Ask about meals, church, schedule, supplies..." />
           <button class="primary" type="submit">Ask</button>
         </form>
@@ -889,7 +1315,7 @@ function renderMemoryLane() {
       </div>
     </div>
     <div class="memory-layout">
-      <section class="section album-panel">
+      <section class="section album-panel" data-tour="memory-album">
         <div class="memory-section-title">
           <div>
             <h3>Photo Dump</h3>
@@ -906,7 +1332,7 @@ function renderMemoryLane() {
           </div>
         </div>
       </section>
-      <section class="section quote-board">
+      <section class="section quote-board" data-tour="quote-board">
         <div class="memory-section-title">
           <div>
             <h3>Quote Board</h3>
@@ -1040,8 +1466,8 @@ function renderMeals() {
     ${renderItemForm("meal")}
     ${renderFamilyFilter("meals", "Filter meal plan by family")}
     ${renderMealDayPicker()}
-    <section class="meal-grid ${activeDays.length === 1 ? "single-day" : ""}">
-      ${activeDays.map((day) => renderMealDay(day, meals, allMeals)).join("")}
+    <section class="meal-grid ${activeDays.length === 1 ? "single-day" : ""}" data-tour="meal-board">
+      ${activeDays.map((day, index) => renderMealDay(day, meals, allMeals, index === 0)).join("")}
       ${unscheduledMeals.length ? `
         <div class="day-column">
           <h3>Unscheduled</h3>
@@ -1072,7 +1498,7 @@ function standardSlotsForDay(day) {
   return [...slots, ...OPTIONAL_MEALS];
 }
 
-function renderMealDay(day, visibleMeals, allMeals) {
+function renderMealDay(day, visibleMeals, allMeals, isTourTarget = false) {
   const dayMeals = visibleMeals.filter((item) => item.day === day);
   const standardSlots = standardSlotsForDay(day);
   const cards = standardSlots.map((meal) => renderMealSlot(day, meal, dayMeals, allMeals)).join("");
@@ -1082,7 +1508,7 @@ function renderMealDay(day, visibleMeals, allMeals) {
     .join("");
 
   return `
-    <div class="day-column">
+    <div class="day-column"${isTourTarget ? ` data-tour="meal-day-card"` : ""}>
       <div class="day-heading">
         <h3>${escapeHtml(day)}</h3>
         <span>${standardSlots.length} slots</span>
@@ -1168,7 +1594,7 @@ function renderOpenMealSlot(day, meal) {
       </div>
       <div class="item-actions">
         <button class="secondary" data-edit-slot-day="${escapeHtml(day)}" data-edit-slot-meal="${escapeHtml(meal)}">Add details</button>
-        <button class="primary" data-claim-slot-day="${escapeHtml(day)}" data-claim-slot-meal="${escapeHtml(meal)}">Claim</button>
+        <button class="primary" data-claim-slot-day="${escapeHtml(day)}" data-claim-slot-meal="${escapeHtml(meal)}"${day === DAYS[0] && meal === "Lunch" ? ` data-tour="claim-meals"` : ""}>Claim</button>
       </div>
     </article>
   `;
@@ -1204,13 +1630,13 @@ function renderClaimPage(type, title, intro) {
         <h2>${title}</h2>
         <p class="muted">${intro}</p>
       </div>
-      <button class="primary" data-open-form="${type}">Add item</button>
+      <button class="primary" data-open-form="${type}"${type === "grocery" ? ` data-tour="add-grocery-item"` : type === "supply" ? ` data-tour="add-packing-item"` : ""}>Add item</button>
     </div>
     ${renderItemForm(type)}
     ${renderFamilyFilter(type, `Filter ${title.toLowerCase()} by family`)}
     ${type === "grocery" ? renderGroceryCategoryFilter() : ""}
     ${supportsCompletion ? renderCompletedToggle(type, completedCount) : ""}
-    <section class="item-list">
+    <section class="item-list"${type === "grocery" ? ` data-tour="grocery-list"` : type === "supply" ? ` data-tour="packing-list"` : ""}>
       ${items.map(renderItem).join("") || `<p class="muted">Nothing here yet.</p>`}
     </section>
   `;
@@ -1288,23 +1714,32 @@ function renderSchedule() {
       <button class="primary" data-open-form="schedule_note">Suggest event</button>
     </div>
     ${renderItemForm("schedule_note")}
-    <section class="meal-grid schedule-grid">
+    <section class="meal-grid schedule-grid" data-tour="schedule-board">
       ${DAYS.map((day) => {
         const dayItems = items.filter((item) => item.day === day);
         return `
-          <div class="day-column schedule-dropzone" data-schedule-day="${escapeHtml(day)}">
+          <div class="day-column schedule-dropzone" data-schedule-day="${escapeHtml(day)}"${day === DAYS[0] ? ` data-tour="schedule-day-card"` : ""}>
             <div class="day-heading">
               <h3>${day}</h3>
               <span>${dayItems.length} planned</span>
             </div>
-            <div class="item-list">${dayItems.map(renderItem).join("") || `<p class="muted">Open for ideas.</p>`}</div>
-            <p class="drop-hint">Drop an activity idea here</p>
+            <div class="item-list">
+              ${dayItems.length ? dayItems.map(renderItem).join("") : `
+                <div class="schedule-empty">
+                  <strong>No plans yet</strong>
+                  <div class="schedule-empty-actions">
+                    <button class="secondary" data-open-form="schedule_note">Add plan</button>
+                    <button class="ghost-button" data-scroll-ideas>Choose from ideas</button>
+                  </div>
+                </div>
+              `}
+            </div>
           </div>
         `;
       }).join("")}
     </section>
-    <section class="section activity-ideas">
-      <div class="page-title compact">
+    <section class="section activity-ideas" id="activityIdeas" data-tour="activity-ideas">
+      <div class="page-title compact" data-tour="suggest-schedule-ideas">
         <div>
           <h2>Activity Ideas</h2>
           <p class="muted">Add ideas and vote as your selected family.</p>
@@ -1331,35 +1766,37 @@ function renderActivityIdeas(ideas) {
 function renderActivityIdeaCard(item, counts, popular) {
   const familyVote = normalizeVotes(item.votes)[state.user] || "";
   const needsExpand = (item.details || "").length > 120;
+  const canClaim = !item.owner || item.owner !== state.user;
   return `
     <article class="item activity-card ${popular ? "popular" : ""}" data-item-id="${item.id}" draggable="true" data-drag-idea="${item.id}">
-      <div>
-        <h3>${escapeHtml(item.title)}</h3>
-        ${renderItemDetails(item.details, needsExpand)}
+      <div class="activity-card-head">
+        <div>
+          <h3>${escapeHtml(item.title)}</h3>
+          ${renderItemDetails(item.details, needsExpand)}
+        </div>
+        <details class="overflow-menu activity-menu">
+          <summary aria-label="Activity idea actions">...</summary>
+          <div>
+            <button class="secondary" data-edit="${item.id}">Edit</button>
+            <button class="secondary" data-claim="${item.id}">${canClaim ? "Claim" : "Release"}</button>
+            <button class="danger" data-delete="${item.id}">Delete</button>
+          </div>
+        </details>
       </div>
       <div class="tag-row">
         ${item.day ? `<span class="tag sun">${escapeHtml(item.day)}</span>` : ""}
         ${item.time_slot ? `<span class="tag">${escapeHtml(item.time_slot)}</span>` : ""}
         ${popular ? `<span class="tag popular-tag">Most popular</span>` : ""}
-        <span class="tag">Yes: ${counts.yes}</span>
-        <span class="tag">Maybe: ${counts.maybe}</span>
-        <span class="tag">No: ${counts.no}</span>
+        ${item.owner ? `<span class="tag owner-tag">${escapeHtml(item.owner)}</span>` : ""}
         ${item.created_by ? `<span class="tag">Added by ${escapeHtml(item.created_by)}</span>` : ""}
       </div>
       <div class="vote-row" aria-label="Vote for ${escapeHtml(item.title)}">
         ${["yes", "maybe", "no"].map((vote) => `
           <button class="${familyVote === vote ? "active" : ""}" data-vote-idea="${item.id}" data-vote-value="${vote}">
-            ${voteLabel(vote)}
+            ${voteLabel(vote)} <span>${counts[vote]}</span>
           </button>
         `).join("")}
       </div>
-      <details class="overflow-menu activity-menu">
-        <summary aria-label="Activity idea actions">...</summary>
-        <div>
-          <button class="secondary" data-edit="${item.id}">Edit</button>
-          <button class="danger" data-delete="${item.id}">Delete</button>
-        </div>
-      </details>
     </article>
   `;
 }
@@ -1438,7 +1875,7 @@ function renderInfo() {
         <h2>Carolina Sunrise</h2>
         <p>${escapeHtml(info.address || HOUSE_ADDRESS)}</p>
       </div>
-      <a class="directions-button" href="${mapsUrl}" target="_blank" rel="noreferrer">Directions to House</a>
+      <a class="directions-button" href="${mapsUrl}" target="_blank" rel="noreferrer" data-tour="directions-button">Directions to House</a>
     </section>
     ${renderHousePhotos(false)}
     <div class="info-layout">
@@ -1469,8 +1906,8 @@ function renderInfo() {
           <ul class="compact-list">${(facts.bedding || []).map((bed) => `<li>${escapeHtml(bed)}</li>`).join("")}</ul>
         </div>
       </section>
-      <section class="section practical-info">
-        <div class="section-heading">
+      <section class="section practical-info" data-tour="practical-info">
+        <div class="section-heading" data-tour="practical-info-header">
           <h3>Practical Info</h3>
           <p class="muted">The stuff everyone will actually need during the week.</p>
         </div>
@@ -1512,8 +1949,9 @@ function renderFact(label, value) {
 }
 
 function renderPracticalFact(label, value, important = false) {
+  const tourAttr = label === "Wi-Fi" ? ` data-tour="wifi-info"` : "";
   return `
-    <div class="practical-fact ${important ? "important" : ""}">
+    <div class="practical-fact ${important ? "important" : ""}"${tourAttr}>
       <span>${escapeHtml(label)}</span>
       <strong>${escapeHtml(value || "Add later")}</strong>
     </div>
@@ -1532,6 +1970,7 @@ function renderSettings() {
       <div class="toolbar">
         <button class="secondary" type="button" id="reloadData">Reload data</button>
         <button class="secondary" type="button" id="checkBackend">Check backend</button>
+        <button class="secondary" type="button" id="replayTour">Replay app tour</button>
       </div>
       ${state.backendError ? `<div class="backend-error"><strong>Backend error:</strong> ${escapeHtml(state.backendError)}</div>` : ""}
       <p class="muted">Supabase credentials are read only by Netlify Functions from environment variables. Set <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> in Netlify, then redeploy.</p>
@@ -1781,14 +2220,30 @@ function claimMealSlot(day, meal) {
 }
 
 function bindEvents() {
+  setupMobileHeaderScroll();
+
   document.querySelectorAll("[data-view]").forEach((button) => {
     button.addEventListener("click", () => {
       state.view = button.dataset.view;
+      state.mobileAccountMenuOpen = false;
+      state.mobileAccountSwitcherOpen = false;
       render();
     });
   });
 
   document.getElementById("userSelect")?.addEventListener("change", (event) => setUser(event.target.value));
+  document.getElementById("mobileUserSelect")?.addEventListener("change", (event) => setUser(event.target.value));
+
+  document.querySelector("[data-toggle-account-menu]")?.addEventListener("click", () => {
+    state.mobileAccountMenuOpen = !state.mobileAccountMenuOpen;
+    if (!state.mobileAccountMenuOpen) state.mobileAccountSwitcherOpen = false;
+    render();
+  });
+
+  document.querySelector("[data-toggle-account-switcher]")?.addEventListener("click", () => {
+    state.mobileAccountSwitcherOpen = !state.mobileAccountSwitcherOpen;
+    render();
+  });
 
   document.querySelectorAll("[data-pick-user]").forEach((button) => {
     button.addEventListener("click", () => setUser(button.dataset.pickUser));
@@ -1796,6 +2251,12 @@ function bindEvents() {
 
   document.querySelectorAll("[data-question]").forEach((button) => {
     button.addEventListener("click", () => askQuestion(button.dataset.question));
+  });
+
+  document.querySelectorAll("[data-scroll-ideas]").forEach((button) => {
+    button.addEventListener("click", () => {
+      document.getElementById("activityIdeas")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   });
 
   document.querySelectorAll("[data-filter-key]").forEach((button) => {
@@ -2099,9 +2560,17 @@ function bindEvents() {
   });
 
   document.getElementById("checkBackend")?.addEventListener("click", checkBackendHealth);
+  document.getElementById("replayTour")?.addEventListener("click", () => startTour(0));
+
+  document.querySelector("[data-tour-next]")?.addEventListener("click", () => moveTour(1));
+  document.querySelector("[data-tour-prev]")?.addEventListener("click", () => moveTour(-1));
+  document.querySelector("[data-tour-skip]")?.addEventListener("click", () => endTour(true));
 
   const chatLog = document.getElementById("chatLog");
   if (chatLog) chatLog.scrollTop = chatLog.scrollHeight;
+
+  updateTourHighlight();
+  maybeStartFirstRunTour();
 }
 
 async function checkBackendHealth() {
